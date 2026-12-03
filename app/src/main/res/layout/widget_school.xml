@@ -5,42 +5,61 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="#17171F">
+    android:padding="18dp"
+    android:background="#151F35">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="SCHOOL TIME"
-        android:textColor="#55D6A0"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="SCHOOL TIME"
+            android:textColor="#8EBBFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="● LIVE"
+            android:textColor="#55D6A0"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_clock"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="09:00"
         android:textColor="#FFFFFF"
-        android:textSize="28sp"
+        android:textSize="38sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="СЕЙЧАС: 1 урок"
+        android:layout_marginTop="8dp"
+        android:text="СЕЙЧАС ИДЁТ УРОК"
         android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:paddingTop="4dp" />
+        android:textSize="14sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_timer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="До звонка: 20:00"
-        android:textColor="#55D6A0"
-        android:textSize="14sp"
-        android:paddingTop="4dp" />
+        android:layout_marginTop="5dp"
+        android:text="До конца: 20:00"
+        android:textColor="#8EBBFF"
+        android:textSize="14sp" />
 
 </LinearLayout>
