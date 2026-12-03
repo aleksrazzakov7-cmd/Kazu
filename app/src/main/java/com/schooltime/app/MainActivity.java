@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.SharedPreferences;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -127,39 +128,84 @@ public class MainActivity extends Activity {
 
         LinearLayout titles = column();
         titles.addView(text("SCHOOL TIME", 25, textColor(), true));
-        TextView subtitle = text("ТВОЙ ШКОЛЬНЫЙ ПОМОЩНИК", 10, mutedColor(), true);
+
+        TextView subtitle = text(
+            "ТВОЙ ШКОЛЬНЫЙ ПОМОЩНИК",
+            10,
+            mutedColor(),
+            true
+        );
         subtitle.setPadding(0, dp(4), 0, 0);
         titles.addView(subtitle);
 
-        header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
+        header.addView(titles,
+            new LinearLayout.LayoutParams(0, -2, 1));
 
         TextView settings = text("⚙", 27, accent, true);
         settings.setGravity(Gravity.CENTER);
         settings.setBackground(shape(cardColor(), 16));
         settings.setOnClickListener(v -> showSettings());
         header.addView(settings, params(dp(52), dp(52)));
+
         root.addView(header);
 
         addSpace(25);
 
         LinearLayout hero = column();
         hero.setPadding(dp(22), dp(22), dp(22), dp(22));
-        hero.setBackground(gradient ? gradientShape() : shape(accent, 25));
+        hero.setBackground(
+            gradient ? gradientShape() : shape(accent, 25)
+        );
 
         hero.addView(text("СЕГОДНЯ", 12, 0xFFE5EDFF, true));
-        TextView time = text("09:00 — 15:10", 27, Color.WHITE, true);
+
+        TextView time = text(
+            "09:00 — 15:10",
+            27,
+            Color.WHITE,
+            true
+        );
         time.setPadding(0, dp(10), 0, dp(6));
         hero.addView(time);
-        hero.addView(text("7 уроков • Расписание на день", 13, 0xFFE5EDFF, false));
+
+        hero.addView(text(
+            "7 уроков • Расписание на день",
+            13,
+            0xFFE5EDFF,
+            false
+        ));
 
         root.addView(hero, params(-1, -2));
+
+        addSpace(20);
+
+        // Кнопка импорта расписания
+
+        TextView importButton = text(
+            "＋  ИМПОРТИРОВАТЬ РАСПИСАНИЕ",
+            14,
+            Color.WHITE,
+            true
+        );
+
+        importButton.setGravity(Gravity.CENTER);
+        importButton.setBackground(shape(accent, 17));
+        importButton.setOnClickListener(
+            v -> ScheduleImport.open(this)
+        );
+
+        root.addView(importButton, params(-1, dp(55)));
 
         addSpace(24);
 
         LinearLayout section = new LinearLayout(this);
         section.setGravity(Gravity.CENTER_VERTICAL);
-        section.addView(text("РАСПИСАНИЕ", 16, textColor(), true),
-            new LinearLayout.LayoutParams(0, -2, 1));
+
+        section.addView(
+            text("РАСПИСАНИЕ", 16, textColor(), true),
+            new LinearLayout.LayoutParams(0, -2, 1)
+        );
+
         section.addView(text("7 УРОКОВ", 11, accent, true));
         root.addView(section);
 
@@ -176,35 +222,69 @@ public class MainActivity extends Activity {
         };
 
         for (String[] lesson : lessons) {
+
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(15), dp(13), dp(15), dp(13));
             row.setBackground(shape(cardColor(), 17));
 
-            TextView number = text(lesson[0], 17, accent, true);
+            TextView number = text(
+                lesson[0],
+                17,
+                accent,
+                true
+            );
+
             number.setGravity(Gravity.CENTER);
-            number.setBackground(shape(light ? 0xFFE7EEFF : 0xFF202D49, 12));
+            number.setBackground(
+                shape(light ? 0xFFE7EEFF : 0xFF202D49, 12)
+            );
+
             row.addView(number, params(dp(39), dp(39)));
 
             LinearLayout info = column();
             info.setPadding(dp(13), 0, 0, 0);
-            info.addView(text("Урок " + lesson[0], 15, textColor(), true));
-            info.addView(text(lesson[1] + " — " + lesson[2], 12, mutedColor(), false));
 
-            row.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+            info.addView(text(
+                "Урок " + lesson[0],
+                15,
+                textColor(),
+                true
+            ));
+
+            info.addView(text(
+                lesson[1] + " — " + lesson[2],
+                12,
+                mutedColor(),
+                false
+            ));
+
+            row.addView(
+                info,
+                new LinearLayout.LayoutParams(0, -2, 1)
+            );
+
             row.addView(text("●", 10, accent, true));
 
             LinearLayout.LayoutParams rp = params(-1, -2);
             rp.bottomMargin = dp(9);
+
             root.addView(row, rp);
         }
 
         addSpace(18);
 
-        TextView design = text("⚙  НАСТРОИТЬ ОФОРМЛЕНИЕ", 14, Color.WHITE, true);
+        TextView design = text(
+            "⚙  НАСТРОИТЬ ОФОРМЛЕНИЕ",
+            14,
+            Color.WHITE,
+            true
+        );
+
         design.setGravity(Gravity.CENTER);
         design.setBackground(shape(accent, 17));
         design.setOnClickListener(v -> showSettings());
+
         root.addView(design, params(-1, dp(55)));
     }
 
@@ -214,17 +294,24 @@ public class MainActivity extends Activity {
     }
 
     void showSettings() {
+
         LinearLayout panel = column();
         panel.setPadding(dp(20), dp(12), dp(20), dp(12));
         panel.setBackgroundColor(bg());
 
-        TextView title = text("Цветовая тема", 17, textColor(), true);
-        panel.addView(title);
+        panel.addView(text(
+            "Цветовая тема",
+            17,
+            textColor(),
+            true
+        ));
 
         addDialogSpace(panel, 12);
 
         for (int i = 0; i < themeNames.length; i++) {
+
             final int index = i;
+
             LinearLayout item = new LinearLayout(this);
             item.setGravity(Gravity.CENTER_VERTICAL);
             item.setPadding(dp(10), dp(9), dp(10), dp(9));
@@ -233,9 +320,19 @@ public class MainActivity extends Activity {
             dot.setBackground(shape(colors[i], 30));
             item.addView(dot, params(dp(28), dp(28)));
 
-            TextView name = text(themeNames[i], 15, textColor(), false);
+            TextView name = text(
+                themeNames[i],
+                15,
+                textColor(),
+                false
+            );
+
             name.setPadding(dp(12), 0, 0, 0);
-            item.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+
+            item.addView(
+                name,
+                new LinearLayout.LayoutParams(0, -2, 1)
+            );
 
             if (accent == colors[i]) {
                 item.addView(text("✓", 18, accent, true));
@@ -257,12 +354,14 @@ public class MainActivity extends Activity {
         gradientSwitch.setText("Градиент");
         gradientSwitch.setTextColor(textColor());
         gradientSwitch.setChecked(gradient);
+
         gradientSwitch.setOnCheckedChangeListener((button, checked) -> {
             gradient = checked;
             prefs.edit().putBoolean("gradient", gradient).apply();
             buildScreen();
             updateWidget();
         });
+
         panel.addView(gradientSwitch);
 
         addDialogSpace(panel, 12);
@@ -271,14 +370,18 @@ public class MainActivity extends Activity {
         lightSwitch.setText("Светлая тема");
         lightSwitch.setTextColor(textColor());
         lightSwitch.setChecked(light);
+
         lightSwitch.setOnCheckedChangeListener((button, checked) -> {
             light = checked;
             prefs.edit().putBoolean("light", light).apply();
+
             getWindow().setStatusBarColor(bg());
             getWindow().setNavigationBarColor(bg());
+
             buildScreen();
             updateWidget();
         });
+
         panel.addView(lightSwitch);
 
         ScrollView sc = new ScrollView(this);
@@ -296,14 +399,24 @@ public class MainActivity extends Activity {
         panel.addView(v, params(1, dp(height)));
     }
 
+    // Обновление виджета
+
     void updateWidget() {
-        android.content.Intent intent =
-            new android.content.Intent(this, SchoolWidget.class);
-        intent.setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+
+        Intent intent = new Intent(this, SchoolWidget.class);
+
+        intent.setAction(
+            android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+        );
 
         int[] ids = android.appwidget.AppWidgetManager
             .getInstance(this)
-            .getAppWidgetIds(new android.content.ComponentName(this, SchoolWidget.class));
+            .getAppWidgetIds(
+                new android.content.ComponentName(
+                    this,
+                    SchoolWidget.class
+                )
+            );
 
         intent.putExtra(
             android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS,
@@ -311,5 +424,43 @@ public class MainActivity extends Activity {
         );
 
         sendBroadcast(intent);
+    }
+
+    // Получение выбранного файла
+
+    @Override
+    protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data
+    ) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == ScheduleImport.REQUEST_CODE
+                && resultCode == RESULT_OK
+                && data != null) {
+
+            try {
+
+                String result = ScheduleImport.read(
+                    this,
+                    data.getData()
+                );
+
+                new AlertDialog.Builder(this)
+                    .setTitle("Расписание загружено")
+                    .setMessage(result)
+                    .setPositiveButton("ОК", null)
+                    .show();
+
+            } catch (Exception e) {
+
+                new AlertDialog.Builder(this)
+                    .setTitle("Ошибка импорта")
+                    .setMessage(e.getMessage())
+                    .setPositiveButton("ОК", null)
+                    .show();
+            }
+        }
     }
 }
