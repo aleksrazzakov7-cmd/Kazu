@@ -5,6 +5,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    plugins {
+        id 'com.android.application' version '8.6.1'
+    }
 }
 
 dependencyResolutionManagement {
@@ -15,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SchoolTime"
+rootProject.name = 'SchoolTime'
 include ':app'
