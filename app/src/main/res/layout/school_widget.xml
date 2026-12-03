@@ -1,81 +1,35 @@
-
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
-    android:background="#15151F"
-    android:padding="12dp">
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#151522">
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1.5"
-        android:orientation="vertical"
-        android:padding="6dp">
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SCHOOL TIME"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/widget_day"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ПОНЕДЕЛЬНИК"
-            android:textColor="#B69CFF"
-            android:textStyle="bold"
-            android:textSize="13sp"/>
+    <TextView
+        android:id="@+id/widget_day"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Расписание"
+        android:textColor="#B69CFF"
+        android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/widget_lessons"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="top"
-            android:text="09:00  Разговор о важном&#10;09:50  Русский&#10;10:50  Литература&#10;11:50  Математика"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:lineSpacingExtra="7dp"/>
-    </LinearLayout>
-
-    <View
-        android:layout_width="1dp"
-        android:layout_height="match_parent"
-        android:background="#393448"/>
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="8dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="БЛИЖАЙШАЯ ОСТАНОВКА"
-            android:textColor="#A99ABF"
-            android:textSize="9sp"
-            android:textStyle="bold"/>
-
-        <TextView
-            android:id="@+id/widget_stop"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Не выбрана"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:gravity="center"
-            android:paddingTop="8dp"/>
-
-        <TextView
-            android:id="@+id/widget_timer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="--:--"
-            android:textColor="#B69CFF"
-            android:textSize="27sp"
-            android:textStyle="bold"
-            android:paddingTop="5dp"/>
-
-    </LinearLayout>
+    <TextView
+        android:id="@+id/widget_lessons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Загрузка уроков..."
+        android:textColor="#FFFFFF"
+        android:textSize="13sp" />
 
 </LinearLayout>
