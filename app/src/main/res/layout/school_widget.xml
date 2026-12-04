@@ -1,35 +1,116 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="12dp"
-    android:background="#151522">
+    android:orientation="horizontal"
+    android:padding="10dp"
+    android:background="#990D1220">
 
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="SCHOOL TIME"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.3"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="#CC171F35">
 
-    <TextView
-        android:id="@+id/widget_day"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Расписание"
-        android:textColor="#B69CFF"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SCHOOL TIME"
+            android:textColor="#B9A0FF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12"/>
 
-    <TextView
-        android:id="@+id/widget_lessons"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Загрузка уроков..."
-        android:textColor="#FFFFFF"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/widget_day"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="ПОНЕДЕЛЬНИК"
+            android:textColor="#8794B4"
+            android:textSize="10sp"/>
+
+        <TextView
+            android:id="@+id/widget_duration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="40 МИН"
+            android:textColor="#FFFFFF"
+            android:textSize="35sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="09:00 — 09:40"
+            android:textColor="#B9A0FF"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="#40516D"/>
+
+        <TextView
+            android:id="@+id/widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="СЕЙЧАС ИДЁТ 1 УРОК"
+            android:textColor="#8DEBC7"
+            android:textSize="10sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/widget_subject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Математика"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="#CC171F35">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ДАЛЕЕ"
+            android:textColor="#B9A0FF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12"/>
+
+        <TextView
+            android:id="@+id/widget_upcoming"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="13dp"
+            android:text="2. Русский&#10;09:50 — 10:30"
+            android:textColor="#E4E9F5"
+            android:textSize="12sp"
+            android:lineSpacingExtra="4dp"/>
+
+    </LinearLayout>
 
 </LinearLayout>
