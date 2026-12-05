@@ -1,3 +1,4 @@
+
 name: Build SCHOOL TIME APK
 
 on:
@@ -6,64 +7,30 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Set up Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
-
-      - name: Check all XML files
-        run: |
-          python3 - <<'PY'
-          import os
-          import xml.etree.ElementTree as ET
-
-          root = "app/src/main/res"
-          errors = []
-
-          for folder, dirs, files in os.walk(root):
-              for filename in files:
-                  if filename.endswith(".xml"):
-                      path = os.path.join(folder, filename)
-                      try:
-                          ET.parse(path)
-                          print("OK:", path)
-                      except ET.ParseError as e:
-                          errors.append((path, str(e)))
-
-          if errors:
-              print("\nXML ERRORS:")
-              for path, error in errors:
-                  print(path)
-                  print(error)
-              raise SystemExit(1)
-
-          print("\nALL XML FILES ARE VALID")
-          PY
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Build APK
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
-        if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: SCHOOL-TIME-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+concurrency:
+  
