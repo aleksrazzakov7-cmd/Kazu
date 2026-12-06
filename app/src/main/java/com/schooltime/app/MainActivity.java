@@ -467,7 +467,22 @@ void buildScreen() {
     design.setBackground(shape(accent, 17));  
     design.setOnClickListener(v -> showSettings());  
 
-    root.addView(design, params(-1, dp(55)));  
+    root.addView(design, params(-1, dp(55)));
+    addSpace(10);
+
+TextView widgetSettings = text(
+    "▣  НАСТРОИТЬ ВИДЖЕТ",
+    14, Color.WHITE, true
+);
+
+widgetSettings.setGravity(Gravity.CENTER);
+widgetSettings.setBackground(shape(0xFF202D49, 17));
+
+widgetSettings.setOnClickListener(v -> {
+    startActivity(new Intent(this, WidgetSettingsActivity.class));
+});
+
+root.addView(widgetSettings, params(-1, dp(55)));
 }  
 
 void addSpace(int height) {  
