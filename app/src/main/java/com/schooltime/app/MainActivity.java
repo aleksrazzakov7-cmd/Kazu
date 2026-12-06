@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 
@@ -54,12 +55,30 @@ public class MainActivity extends Activity {
         gradient = prefs.getBoolean("gradient", true);
         light = prefs.getBoolean("light", false);
 
-        selectedDay = prefs.getString("selected_day", currentDay());
+        selectedDay = prefs.getString(
+            "selected_day", currentDay()
+        );
 
         getWindow().setStatusBarColor(bg());
         getWindow().setNavigationBarColor(bg());
 
         buildScreen();
+
+        if (getIntent().getBooleanExtra("open_settings", false)) {
+            root.post(() -> showSettings());
+            getIntent().removeExtra("open_settings");
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+
+        if (intent.getBooleanExtra("open_settings", false)) {
+            root.post(() -> showSettings());
+            intent.removeExtra("open_settings");
+        }
     }
 
     String currentDay() {
@@ -141,8 +160,6 @@ public class MainActivity extends Activity {
         return new LinearLayout.LayoutParams(width, height);
     }
 
-    // Чтение сохранённого расписания
-
     ArrayList<String[]> getLessons() {
 
         ArrayList<String[]> result = new ArrayList<>();
@@ -166,9 +183,7 @@ public class MainActivity extends Activity {
             String end = cells[4].trim();
 
             if (day.isEmpty()) continue;
-
             if (!number.matches("\\d+")) continue;
-
             if (subject.isEmpty()) continue;
 
             result.add(new String[] {
@@ -218,8 +233,6 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
 
-        // Заголовок
-
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -252,8 +265,6 @@ public class MainActivity extends Activity {
 
         addSpace(25);
 
-        // Уроки выбранного дня
-
         ArrayList<String[]> lessons = getDayLessons();
 
         String firstTime = "09:00";
@@ -263,8 +274,6 @@ public class MainActivity extends Activity {
             firstTime = lessons.get(0)[3];
             lastTime = lessons.get(lessons.size() - 1)[4];
         }
-
-        // Главная карточка
 
         LinearLayout hero = column();
 
@@ -296,8 +305,6 @@ public class MainActivity extends Activity {
 
         addSpace(20);
 
-        // Импорт
-
         TextView importButton = text(
             "＋  ИМПОРТИРОВАТЬ РАСПИСАНИЕ",
             14, Color.WHITE, true
@@ -313,8 +320,6 @@ public class MainActivity extends Activity {
         root.addView(importButton, params(-1, dp(55)));
 
         addSpace(24);
-
-        // Выбор дня недели
 
         root.addView(text(
             "ДЕНЬ НЕДЕЛИ",
@@ -364,8 +369,6 @@ public class MainActivity extends Activity {
         root.addView(dayScroll);
 
         addSpace(24);
-
-        // Список уроков
 
         LinearLayout section = new LinearLayout(this);
         section.setGravity(Gravity.CENTER_VERTICAL);
@@ -578,10 +581,10 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, SchoolWidget.class);
 
         intent.setAction(
-            android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            AppWidgetManager.ACTION_APPWIDGET_UPDATE
         );
 
-        int[] ids = android.appwidget.AppWidgetManager
+        int[] ids = AppWidgetManager
             .getInstance(this)
             .getAppWidgetIds(
                 new android.content.ComponentName(
@@ -590,7 +593,7 @@ public class MainActivity extends Activity {
             );
 
         intent.putExtra(
-            android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS,
+            AppWidgetManager.EXTRA_APPWIDGET_IDS,
             ids
         );
 
@@ -615,13 +618,9 @@ public class MainActivity extends Activity {
                     this, data.getData()
                 );
 
-                // Сохраняем импортированное расписание
-
                 prefs.edit()
                     .putString("schedule_data", result)
                     .apply();
-
-                // Показываем день, для которого есть уроки
 
                 ArrayList<String[]> all = getLessons();
 
