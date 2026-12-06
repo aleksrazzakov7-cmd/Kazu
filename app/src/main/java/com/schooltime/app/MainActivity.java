@@ -64,22 +64,6 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(bg());
 
         buildScreen();
-
-        if (getIntent().getBooleanExtra("open_settings", false)) {
-            root.post(() -> showSettings());
-            getIntent().removeExtra("open_settings");
-        }
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-
-        if (intent.getBooleanExtra("open_settings", false)) {
-            root.post(() -> showSettings());
-            intent.removeExtra("open_settings");
-        }
     }
 
     String currentDay() {
@@ -319,6 +303,26 @@ public class MainActivity extends Activity {
         );
 
         root.addView(importButton, params(-1, dp(55)));
+
+        addSpace(12);
+
+        TextView widgetButton = text(
+            "✦  НАСТРОИТЬ ВИДЖЕТ",
+            14, Color.WHITE, true
+        );
+
+        widgetButton.setGravity(Gravity.CENTER);
+        widgetButton.setBackground(shape(0xFF263653, 17));
+
+        widgetButton.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                MainActivity.this,
+                WidgetEditorActivity.class
+            );
+            startActivity(intent);
+        });
+
+        root.addView(widgetButton, params(-1, dp(55)));
 
         addSpace(24);
 
