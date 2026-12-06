@@ -13,8 +13,11 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+
+import java.util.ArrayList;
 
 public class WidgetSettingsActivity extends Activity {
 
@@ -22,9 +25,12 @@ public class WidgetSettingsActivity extends Activity {
     int transparency = 90;
 
     SharedPreferences prefs;
+
     LinearLayout root;
     TextView preview;
     TextView transparencyLabel;
+
+    ArrayList<Button> colorButtons = new ArrayList<>();
 
     int[] colors = {
         0xFF3987FF,
@@ -40,9 +46,11 @@ public class WidgetSettingsActivity extends Activity {
     };
 
     String[] names = {
-        "Синий", "Фиолетовый", "Голубой",
-        "Зелёный", "Оранжевый", "Красный",
-        "Розовый", "Золотой", "Белый", "Чёрный"
+        "СИНИЙ", "ФИОЛЕТОВЫЙ",
+        "ГОЛУБОЙ", "ЗЕЛЁНЫЙ",
+        "ОРАНЖЕВЫЙ", "КРАСНЫЙ",
+        "РОЗОВЫЙ", "ЗОЛОТОЙ",
+        "БЕЛЫЙ", "ЧЁРНЫЙ"
     };
 
     int dp(float value) {
@@ -90,18 +98,45 @@ public class WidgetSettingsActivity extends Activity {
 
     void space(int height) {
         TextView v = new TextView(this);
-        root.addView(v, new LinearLayout.LayoutParams(
-                1, dp(height)
-        ));
+
+        root.addView(v,
+                new LinearLayout.LayoutParams(
+                        1, dp(height)
+                ));
+    }
+
+    boolean isLight(int color) {
+        double brightness =
+                (Color.red(color) * 0.299) +
+                (Color.green(color) * 0.587) +
+                (Color.blue(color) * 0.114);
+
+        return brightness > 160;
     }
 
     void buildScreen() {
+
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setBackgroundColor(0xFF0B1020);
+        screen.setPadding(
+                dp(18), dp(15), dp(18), dp(12)
+        );
+
+        setContentView(screen);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+
+        screen.addView(scroll,
+                new LinearLayout.LayoutParams(
+                        -1, 0, 1
+                ));
+
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(25), dp(20), dp(25));
-        root.setBackgroundColor(0xFF0B1020);
 
-        setContentView(root);
+        scroll.addView(root);
 
         TextView title = makeText(
                 "НАСТРОЙКА ВИДЖЕТА", 23
@@ -112,13 +147,13 @@ public class WidgetSettingsActivity extends Activity {
         space(7);
 
         TextView subtitle = makeText(
-                "Измени внешний вид SCHOOL TIME",
-                13
+                "Создай свой стиль SCHOOL TIME",
+                14
         );
         subtitle.setTextColor(0xFF9AA8C0);
         root.addView(subtitle);
 
-        space(25);
+        space(24);
 
         TextView previewTitle = makeText(
                 "ПРЕДПРОСМОТР", 13
@@ -137,16 +172,17 @@ public class WidgetSettingsActivity extends Activity {
         );
 
         preview.setGravity(Gravity.CENTER);
+        preview.setTypeface(null, Typeface.BOLD);
         preview.setPadding(
                 dp(15), dp(20), dp(15), dp(20)
         );
-
-        updatePreview();
 
         root.addView(preview,
                 new LinearLayout.LayoutParams(
                         -1, dp(155)
                 ));
+
+        updatePreview();
 
         space(25);
 
@@ -158,49 +194,60 @@ public class WidgetSettingsActivity extends Activity {
 
         space(12);
 
-        for (int i = 0; i < colors.length; i++) {
-            final int index = i;
+        colorButtons.clear();
 
-            Button colorButton = new Button(this);
-            colorButton.setText(
-                    names[i] +
-                    (selectedColor == colors[i] ? "  ✓" : "")
-            );
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        root.addView(grid);
 
-            colorButton.setTextColor(Color.WHITE);
-            colorButton.setBackgroundColor(colors[i]);
+        for (int i = 0; i < colors.length; i += 2) {
 
-            LinearLayout.LayoutParams lp =
-                    new LinearLayout.LayoutParams(-1, dp(48));
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
 
-            lp.bottomMargin = dp(7);
+            LinearLayout.LayoutParams rowParams =
+                    new LinearLayout.LayoutParams(
+                            -1, dp(55)
+                    );
 
-            root.addView(colorButton, lp);
+            rowParams.bottomMargin = dp(9);
+            grid.addView(row, rowParams);
 
-            colorButton.setOnClickListener(v -> {
-                selectedColor = colors[index];
-                updatePreview();
-                buildScreen();
-            });
+            addColorButton(row, i);
+
+            if (i + 1 < colors.length) {
+                addColorButton(row, i + 1);
+            }
         }
 
-        space(20);
+        space(18);
 
         transparencyLabel = makeText(
-                "ПРОЗРАЧНОСТЬ: " + transparency + "%",
+                "ПРОЗРАЧНОСТЬ: " +
+                transparency + "%",
                 15
         );
-        transparencyLabel.setTypeface(null, Typeface.BOLD);
+
+        transparencyLabel.setTypeface(
+                null, Typeface.BOLD
+        );
+
         root.addView(transparencyLabel);
+
+        space(8);
 
         SeekBar seekBar = new SeekBar(this);
         seekBar.setMax(100);
         seekBar.setProgress(transparency);
 
-        root.addView(seekBar);
+        root.addView(seekBar,
+                new LinearLayout.LayoutParams(
+                        -1, dp(45)
+                ));
 
         seekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
+
                     @Override
                     public void onProgressChanged(
                             SeekBar bar,
@@ -208,10 +255,12 @@ public class WidgetSettingsActivity extends Activity {
                             boolean fromUser
                     ) {
                         transparency = progress;
+
                         transparencyLabel.setText(
                                 "ПРОЗРАЧНОСТЬ: " +
                                 transparency + "%"
                         );
+
                         updatePreview();
                     }
 
@@ -229,20 +278,88 @@ public class WidgetSettingsActivity extends Activity {
 
         space(25);
 
+        TextView info = makeText(
+                "Изменения применятся после сохранения",
+                12
+        );
+
+        info.setTextColor(0xFF9AA8C0);
+        info.setGravity(Gravity.CENTER);
+        root.addView(info);
+
+        // Кнопка сохранения закреплена внизу экрана
+
         Button save = new Button(this);
         save.setText("СОХРАНИТЬ И ПРИМЕНИТЬ");
         save.setTextColor(Color.WHITE);
-        save.setBackgroundColor(0xFF3987FF);
+        save.setTextSize(15);
+        save.setTypeface(null, Typeface.BOLD);
+        save.setBackground(shape(0xFF3987FF, 16));
 
-        root.addView(save,
+        LinearLayout.LayoutParams saveParams =
                 new LinearLayout.LayoutParams(
-                        -1, dp(55)
-                ));
+                        -1, dp(58)
+                );
+
+        saveParams.topMargin = dp(10);
+
+        screen.addView(save, saveParams);
 
         save.setOnClickListener(v -> saveSettings());
     }
 
+    void addColorButton(LinearLayout row, int index) {
+
+        Button button = new Button(this);
+
+        button.setText(names[index]);
+        button.setTextSize(12);
+        button.setTypeface(null, Typeface.BOLD);
+
+        LinearLayout.LayoutParams lp =
+                new LinearLayout.LayoutParams(
+                        0, -1, 1
+                );
+
+        lp.setMargins(dp(4), 0, dp(4), 0);
+
+        row.addView(button, lp);
+
+        colorButtons.add(button);
+
+        button.setOnClickListener(v -> {
+            selectedColor = colors[index];
+
+            updatePreview();
+            updateColorButtons();
+        });
+    }
+
+    void updateColorButtons() {
+
+        for (int i = 0; i < colorButtons.size(); i++) {
+
+            Button button = colorButtons.get(i);
+
+            button.setText(
+                    names[i] +
+                    (selectedColor == colors[i] ? "  ✓" : "")
+            );
+
+            button.setTextColor(
+                    isLight(colors[i])
+                            ? Color.BLACK
+                            : Color.WHITE
+            );
+
+            button.setBackground(
+                    shape(colors[i], 13)
+            );
+        }
+    }
+
     void updatePreview() {
+
         if (preview == null) return;
 
         int alpha = (int) (
@@ -260,12 +377,15 @@ public class WidgetSettingsActivity extends Activity {
     }
 
     void saveSettings() {
+
         prefs.edit()
                 .putInt("color", selectedColor)
                 .putInt("transparency", transparency)
                 .apply();
 
-        Intent intent = new Intent(this, SchoolWidget.class);
+        Intent intent = new Intent(
+                this, SchoolWidget.class
+        );
 
         intent.setAction(
                 AppWidgetManager.ACTION_APPWIDGET_UPDATE
