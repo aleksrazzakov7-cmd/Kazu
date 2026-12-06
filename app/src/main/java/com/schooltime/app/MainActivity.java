@@ -2,6 +2,7 @@
 package com.schooltime.app;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.SharedPreferences;
