@@ -10,6 +10,9 @@ import android.content.Intent;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
@@ -41,7 +44,6 @@ public class SchoolWidget extends AppWidgetProvider {
             Context context,
             AppWidgetManager manager,
             int[] ids) {
-
         updateAll(context);
         scheduleUpdates(context);
     }
@@ -86,28 +88,6 @@ public class SchoolWidget extends AppWidgetProvider {
             applyDesign(context, views);
             fillWidget(context, views);
 
-            Intent settingsIntent =
-                    new Intent(context, WidgetSettingsActivity.class);
-
-            settingsIntent.setFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK |
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
-            );
-
-            PendingIntent settingsPending =
-                    PendingIntent.getActivity(
-                            context,
-                            2001,
-                            settingsIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT |
-                            PendingIntent.FLAG_IMMUTABLE
-                    );
-
-            views.setOnClickPendingIntent(
-                    R.id.widget_settings,
-                    settingsPending
-            );
-
             manager.updateAppWidget(id, views);
         }
     }
@@ -122,21 +102,66 @@ public class SchoolWidget extends AppWidgetProvider {
                         Context.MODE_PRIVATE
                 );
 
-        int color = prefs.getInt("color", 0xFF3987FF);
-        int transparency = prefs.getInt("transparency", 90);
-
-        transparency = Math.max(
-                0, Math.min(100, transparency)
+        String mode = prefs.getString(
+                "background_mode", "black"
         );
 
-        int alpha = (int) (255 * transparency / 100f);
+        int bgColor = prefs.getInt(
+                "bg_color", 0xFF111827
+        );
+
+        int bgAlpha = clamp(
+                prefs.getInt("bg_alpha", 90), 0, 100
+        );
+
+        int glowColor = prefs.getInt(
+                "glow_color", 0xFF3987FF
+        );
+
+        int glowIntensity = clamp(
+                prefs.getInt("glow_intensity", 50), 0, 100
+        );
+
+        boolean glowEnabled = prefs.getBoolean(
+                "glow_enabled", true
+        );
+
+        int cardColor = prefs.getInt(
+                "card_color", 0xFF26334D
+        );
+
+        int cardAlpha = clamp(
+                prefs.getInt("card_alpha", 85), 0, 100
+        );
+
+        int radius = clamp(
+                prefs.getInt("card_radius", 18), 0, 40
+        );
+
+        int backgroundAlpha = (int)(
+                255 * bgAlpha / 100f
+        );
 
         int panelColor = Color.argb(
-                alpha,
-                Color.red(color),
-                Color.green(color),
-                Color.blue(color)
+                backgroundAlpha,
+                Color.red(bgColor),
+                Color.green(bgColor),
+                Color.blue(bgColor)
         );
+
+        if ("white".equals(mode)) {
+            panelColor = Color.argb(
+                    backgroundAlpha, 255, 255, 255
+            );
+        }
+
+        if ("transparent".equals(mode)) {
+            panelColor = Color.TRANSPARENT;
+        }
+
+        if ("gradient".equals(mode)) {
+            panelColor = Color.rgb(18, 25, 43);
+        }
 
         views.setInt(
                 R.id.widget_panel,
@@ -144,10 +169,220 @@ public class SchoolWidget extends AppWidgetProvider {
                 panelColor
         );
 
-        views.setTextColor(
-                R.id.widget_settings,
-                color
+        int cardAlphaValue = (int)(
+                255 * cardAlpha / 100f
         );
+
+        int actualCard = Color.argb(
+                cardAlphaValue,
+                Color.red(cardColor),
+                Color.green(cardColor),
+                Color.blue(cardColor)
+        );
+
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(actualCard);
+        card.setCornerRadius(
+                radius * context.getResources()
+                        .getDisplayMetrics().density
+        );
+
+        views.setInt(
+                R.id.widget_title,
+                "setBackground",
+                0
+        );
+
+        views.setInt(
+                R.id.widget_upcoming,
+                "setBackground",
+                0
+        );
+
+        views.setInt(
+                R.id.widget_title,
+                "setBackgroundColor",
+                actualCard
+        );
+
+        views.setInt(
+                R.id.widget_upcoming,
+                "setBackgroundColor",
+                actualCard
+        );
+
+        views.setTextColor(
+                R.id.widget_title,
+                Color.WHITE
+        );
+
+        views.setTextColor(
+                R.id.widget_upcoming,
+                Color.WHITE
+        );
+
+        String imagePath = prefs.getString(
+                "image_path", ""
+        );
+
+        if ("photo".equals(mode) &&
+                imagePath != null &&
+                !imagePath.isEmpty()) {
+
+            Bitmap bitmap = BitmapFactory.decodeFile(imagePath);
+
+            if (bitmap != null) {
+                views.setImageViewBitmap(
+                        R.id.widget_background,
+                        bitmap
+                );
+
+                views.setViewVisibility(
+                        R.id.widget_background,
+                        android.view.View.VISIBLE
+                );
+            } else {
+                views.setViewVisibility(
+                        R.id.widget_background,
+                        android.view.View.GONE
+                );
+            }
+
+        } else {
+            views.setViewVisibility(
+                    R.id.widget_background,
+                    android.view.View.GONE
+            );
+        }
+
+        if ("gradient".equals(mode)) {
+
+            int second = darken(glowColor);
+
+            Bitmap gradientBitmap =
+                    createGradientBitmap(
+                            glowColor,
+                            second
+                    );
+
+            views.setImageViewBitmap(
+                    R.id.widget_background,
+                    gradientBitmap
+            );
+
+            views.setViewVisibility(
+                    R.id.widget_background,
+                    android.view.View.VISIBLE
+            );
+        }
+
+        if (glowEnabled && glowIntensity > 0) {
+
+            Bitmap glow = createGlowBitmap(
+                    glowColor,
+                    glowIntensity
+            );
+
+            views.setImageViewBitmap(
+                    R.id.widget_glow,
+                    glow
+            );
+
+            views.setViewVisibility(
+                    R.id.widget_glow,
+                    android.view.View.VISIBLE
+            );
+
+        } else {
+
+            views.setViewVisibility(
+                    R.id.widget_glow,
+                    android.view.View.GONE
+            );
+        }
+    }
+
+    private Bitmap createGradientBitmap(
+            int first,
+            int second) {
+
+        Bitmap bitmap = Bitmap.createBitmap(
+                400, 300, Bitmap.Config.ARGB_8888
+        );
+
+        android.graphics.Canvas canvas =
+                new android.graphics.Canvas(bitmap);
+
+        android.graphics.Paint paint =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG
+                );
+
+        paint.setShader(
+                new android.graphics.LinearGradient(
+                        0, 0, 400, 300,
+                        first, second,
+                        android.graphics.Shader.TileMode.CLAMP
+                )
+        );
+
+        canvas.drawRect(0, 0, 400, 300, paint);
+
+        return bitmap;
+    }
+
+    private Bitmap createGlowBitmap(
+            int color,
+            int intensity) {
+
+        Bitmap bitmap = Bitmap.createBitmap(
+                400, 300, Bitmap.Config.ARGB_8888
+        );
+
+        android.graphics.Canvas canvas =
+                new android.graphics.Canvas(bitmap);
+
+        android.graphics.Paint paint =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG
+                );
+
+        int alpha = (int)(
+                100 * intensity / 100f
+        );
+
+        paint.setShader(
+                new android.graphics.RadialGradient(
+                        200, 150, 220,
+                        new int[] {
+                                Color.argb(
+                                        alpha,
+                                        Color.red(color),
+                                        Color.green(color),
+                                        Color.blue(color)
+                                ),
+                                Color.TRANSPARENT
+                        },
+                        null,
+                        android.graphics.Shader.TileMode.CLAMP
+                )
+        );
+
+        canvas.drawRect(0, 0, 400, 300, paint);
+
+        return bitmap;
+    }
+
+    private int darken(int color) {
+        return Color.rgb(
+                (int)(Color.red(color) * 0.35),
+                (int)(Color.green(color) * 0.35),
+                (int)(Color.blue(color) * 0.35)
+        );
+    }
+
+    private int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private void fillWidget(
@@ -388,23 +623,12 @@ public class SchoolWidget extends AppWidgetProvider {
     private String getDay(int day) {
 
         switch (day) {
-            case Calendar.MONDAY:
-                return "Понедельник";
-
-            case Calendar.TUESDAY:
-                return "Вторник";
-
-            case Calendar.WEDNESDAY:
-                return "Среда";
-
-            case Calendar.THURSDAY:
-                return "Четверг";
-
-            case Calendar.FRIDAY:
-                return "Пятница";
-
-            default:
-                return "Понедельник";
+            case Calendar.MONDAY: return "Понедельник";
+            case Calendar.TUESDAY: return "Вторник";
+            case Calendar.WEDNESDAY: return "Среда";
+            case Calendar.THURSDAY: return "Четверг";
+            case Calendar.FRIDAY: return "Пятница";
+            default: return "Понедельник";
         }
     }
 
@@ -424,7 +648,6 @@ public class SchoolWidget extends AppWidgetProvider {
     private boolean validTime(String time) {
 
         try {
-
             String[] p = time.split(":");
 
             if (p.length != 2) return false;
@@ -441,9 +664,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private int minutes(String time) {
-
         String[] p = time.split(":");
-
         return Integer.parseInt(p[0]) * 60 +
                 Integer.parseInt(p[1]);
     }
