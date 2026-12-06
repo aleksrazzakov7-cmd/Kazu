@@ -1,4 +1,5 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_panel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_panel">
@@ -23,7 +24,7 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:lineSpacingExtra="5dp"
-            android:maxLines="12"/>
+            android:maxLines="12" />
 
         <TextView
             android:id="@+id/widget_upcoming"
@@ -38,7 +39,7 @@
             android:textColor="#D7DFFF"
             android:textSize="13sp"
             android:lineSpacingExtra="6dp"
-            android:maxLines="12"/>
+            android:maxLines="12" />
 
     </LinearLayout>
 
@@ -52,6 +53,6 @@
         android:text="⚙"
         android:textSize="18sp"
         android:textColor="#FFFFFF"
-        android:background="@drawable/widget_card"/>
+        android:background="@drawable/widget_card" />
 
 </FrameLayout>
