@@ -1,3 +1,4 @@
+
 package com.schooltime.app;
 
 import android.app.Activity;
@@ -18,664 +19,739 @@ import java.util.Calendar;
 
 public class MainActivity extends Activity {
 
-LinearLayout root;  
-int accent;  
-boolean gradient;  
-boolean light;  
-SharedPreferences prefs;  
-
-String selectedDay;  
-
-String[] days = {  
-    "Понедельник", "Вторник", "Среда",  
-    "Четверг", "Пятница"  
-};  
-
-String[] themeNames = {  
-    "Синий", "Фиолетовый", "Голубой",  
-    "Зелёный", "Оранжевый", "Красный",  
-    "Розовый", "Золотой", "Ледяной",  
-    "Монохром"  
-};  
-
-int[] colors = {  
-    0xFF3987FF, 0xFF9B6BFF, 0xFF00C8E8,  
-    0xFF36C98F, 0xFFFF963D, 0xFFFF5364,  
-    0xFFFF65B5, 0xFFFFC857, 0xFF8DEBFF,  
-    0xFFB8B8C8  
-};  
-
-@Override  
-protected void onCreate(Bundle b) {  
-    super.onCreate(b);  
-
-    prefs = getSharedPreferences("design", MODE_PRIVATE);  
-
-    accent = prefs.getInt("accent", colors[0]);  
-    gradient = prefs.getBoolean("gradient", true);  
-    light = prefs.getBoolean("light", false);  
-
-    selectedDay = prefs.getString(  
-        "selected_day", currentDay()  
-    );  
-
-    getWindow().setStatusBarColor(bg());  
-    getWindow().setNavigationBarColor(bg());  
-
-    buildScreen();  
-
-    if (getIntent().getBooleanExtra("open_settings", false)) {  
-        root.post(() -> showSettings());  
-        getIntent().removeExtra("open_settings");  
-    }  
-}  
-
-@Override  
-protected void onNewIntent(Intent intent) {  
-    super.onNewIntent(intent);  
-    setIntent(intent);  
-
-    if (intent.getBooleanExtra("open_settings", false)) {  
-        root.post(() -> showSettings());  
-        intent.removeExtra("open_settings");  
-    }  
-}  
-
-String currentDay() {  
-    int day = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);  
-
-    switch (day) {  
-        case Calendar.TUESDAY: return "Вторник";  
-        case Calendar.WEDNESDAY: return "Среда";  
-        case Calendar.THURSDAY: return "Четверг";  
-        case Calendar.FRIDAY: return "Пятница";  
-        default: return "Понедельник";  
-    }  
-}  
-
-int bg() {  
-    return light ? 0xFFF1F4FA : 0xFF0B1020;  
-}  
-
-int cardColor() {  
-    return light ? 0xFFFFFFFF : 0xFF151D32;  
-}  
-
-int textColor() {  
-    return light ? 0xFF172033 : Color.WHITE;  
-}  
-
-int mutedColor() {  
-    return light ? 0xFF68758A : 0xFF9AA8C0;  
-}  
-
-int dp(float v) {  
-    return (int)(v * getResources().getDisplayMetrics().density);  
-}  
-
-GradientDrawable shape(int color, int radius) {  
-    GradientDrawable d = new GradientDrawable();  
-    d.setColor(color);  
-    d.setCornerRadius(dp(radius));  
-    return d;  
-}  
+    LinearLayout root;
+    int accent;
+    boolean gradient;
+    boolean light;
+    SharedPreferences prefs;
+    String selectedDay;
+
+    final int PINK = 0xFFFF2E88;
+    final int CYAN = 0xFF00E5FF;
+    final int PURPLE = 0xFF8A42FF;
+
+    String[] days = {
+        "Понедельник", "Вторник", "Среда",
+        "Четверг", "Пятница"
+    };
+
+    String[] themeNames = {
+        "HOT PINK", "CYBER BLUE", "PURPLE",
+        "MIAMI GREEN", "ORANGE", "RED",
+        "NEON ROSE", "GOLD", "ICE", "MONO"
+    };
+
+    int[] colors = {
+        0xFFFF2E88, 0xFF00D9FF, 0xFF9B59FF,
+        0xFF00E5A0, 0xFFFF963D, 0xFFFF405A,
+        0xFFFF65B5, 0xFFFFC857, 0xFF8DEBFF,
+        0xFFB8B8C8
+    };
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+
+        prefs = getSharedPreferences("design", MODE_PRIVATE);
+
+        accent = prefs.getInt("accent", PINK);
+        gradient = prefs.getBoolean("gradient", true);
+        light = prefs.getBoolean("light", false);
+
+        selectedDay = prefs.getString(
+            "selected_day", currentDay()
+        );
+
+        getWindow().setStatusBarColor(bg());
+        getWindow().setNavigationBarColor(bg());
+
+        buildScreen();
+
+        if (getIntent().getBooleanExtra("open_settings", false)) {
+            root.post(() -> showSettings());
+            getIntent().removeExtra("open_settings");
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+
+        if (intent.getBooleanExtra("open_settings", false)) {
+            root.post(() -> showSettings());
+            intent.removeExtra("open_settings");
+        }
+    }
+
+    String currentDay() {
+        int day = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
+
+        switch (day) {
+            case Calendar.TUESDAY: return "Вторник";
+            case Calendar.WEDNESDAY: return "Среда";
+            case Calendar.THURSDAY: return "Четверг";
+            case Calendar.FRIDAY: return "Пятница";
+            default: return "Понедельник";
+        }
+    }
+
+    int bg() {
+        return light ? 0xFFF1F0F8 : 0xFF090817;
+    }
+
+    int cardColor() {
+        return light ? 0xFFFFFFFF : 0xFF171329;
+    }
+
+    int textColor() {
+        return light ? 0xFF171329 : 0xFFFFFFFF;
+    }
+
+    int mutedColor() {
+        return light ? 0xFF68758A : 0xFFAAA4C2;
+    }
+
+    int dp(float v) {
+        return (int)(v * getResources()
+                .getDisplayMetrics().density);
+    }
+
+    GradientDrawable shape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        d.setStroke(dp(1), light ? 0xFFDDDAE9 : 0xFF39304F);
+        return d;
+    }
+
+    GradientDrawable neonShape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        d.setStroke(dp(2), 0xFFFFFFFF);
+        return d;
+    }
+
+    GradientDrawable gradientShape() {
+        GradientDrawable d = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[] { PINK, PURPLE, CYAN }
+        );
+        d.setCornerRadius(dp(8));
+        return d;
+    }
+
+    TextView text(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setTypeface(Typeface.MONOSPACE,
+                bold ? Typeface.BOLD : Typeface.NORMAL);
+        return t;
+    }
+
+    LinearLayout column() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    LinearLayout.LayoutParams params(int width, int height) {
+        return new LinearLayout.LayoutParams(width, height);
+    }
+
+    ArrayList<String[]> getLessons() {
+        ArrayList<String[]> result = new ArrayList<>();
+
+        String data = prefs.getString("schedule_data", "");
+
+        if (data.isEmpty()) return result;
+
+        String[] lines = data.split("\n");
+
+        for (String line : lines) {
+            String[] cells = line.split("\\s*\\|\\s*");
+
+            if (cells.length < 5) continue;
 
-GradientDrawable gradientShape() {  
-    GradientDrawable d = new GradientDrawable(  
-        GradientDrawable.Orientation.TL_BR,  
-        new int[] {accent, darken(accent)}  
-    );  
-    d.setCornerRadius(dp(25));  
-    return d;  
-}  
+            String day = normalizeDay(cells[0]);
+            String number = cells[1].trim();
+            String subject = cells[2].trim();
+            String start = cells[3].trim();
+            String end = cells[4].trim();
 
-int darken(int color) {  
-    return Color.rgb(  
-        (int)(Color.red(color) * 0.55),  
-        (int)(Color.green(color) * 0.55),  
-        (int)(Color.blue(color) * 0.55)  
-    );  
-}  
+            if (day.isEmpty()) continue;
+            if (!number.matches("\\d+")) continue;
+            if (subject.isEmpty()) continue;
 
-TextView text(String value, int size, int color, boolean bold) {  
-    TextView t = new TextView(this);  
-    t.setText(value);  
-    t.setTextSize(size);  
-    t.setTextColor(color);  
+            result.add(new String[] {
+                day, number, subject, start, end
+            });
+        }
 
-    if (bold) {  
-        t.setTypeface(null, Typeface.BOLD);  
-    }  
+        return result;
+    }
 
-    return t;  
-}  
+    String normalizeDay(String value) {
+        String s = value.trim().toLowerCase();
 
-LinearLayout column() {  
-    LinearLayout l = new LinearLayout(this);  
-    l.setOrientation(LinearLayout.VERTICAL);  
-    return l;  
-}  
+        if (s.startsWith("пон")) return "Понедельник";
+        if (s.startsWith("вто")) return "Вторник";
+        if (s.startsWith("сре")) return "Среда";
+        if (s.startsWith("чет")) return "Четверг";
+        if (s.startsWith("пят")) return "Пятница";
 
-LinearLayout.LayoutParams params(int width, int height) {  
-    return new LinearLayout.LayoutParams(width, height);  
-}  
+        return "";
+    }
+
+    ArrayList<String[]> getDayLessons() {
+        ArrayList<String[]> all = getLessons();
+        ArrayList<String[]> result = new ArrayList<>();
+
+        for (String[] lesson : all) {
+            if (lesson[0].equals(selectedDay)) {
+                result.add(lesson);
+            }
+        }
+
+        return result;
+    }
+
+    void buildScreen() {
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(bg());
+
+        root = column();
+        root.setPadding(dp(18), dp(22), dp(18), dp(30));
 
-ArrayList<String[]> getLessons() {  
+        scroll.addView(root);
+        setContentView(scroll);
 
-    ArrayList<String[]> result = new ArrayList<>();  
+        // HEADER
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
 
-    String data = prefs.getString("schedule_data", "");  
+        LinearLayout titles = column();
 
-    if (data.isEmpty()) return result;  
+        titles.addView(text(
+            "SCHOOL TIME", 25, PINK, true
+        ));
 
-    String[] lines = data.split("\n");  
+        TextView subtitle = text(
+            "// MIAMI ARCADE EDITION",
+            10, CYAN, true
+        );
 
-    for (String line : lines) {  
+        subtitle.setPadding(0, dp(5), 0, 0);
+        titles.addView(subtitle);
 
-        String[] cells = line.split("\\s*\\|\\s*");  
+        header.addView(
+            titles,
+            new LinearLayout.LayoutParams(0, -2, 1)
+        );
 
-        if (cells.length < 5) continue;  
+        TextView settings = text("⚙", 25, CYAN, true);
+        settings.setGravity(Gravity.CENTER);
+        settings.setBackground(shape(cardColor(), 8));
+        settings.setOnClickListener(v -> showSettings());
 
-        String day = normalizeDay(cells[0]);  
-        String number = cells[1].trim();  
-        String subject = cells[2].trim();  
-        String start = cells[3].trim();  
-        String end = cells[4].trim();  
+        header.addView(settings, params(dp(50), dp(50)));
+        root.addView(header);
 
-        if (day.isEmpty()) continue;  
-        if (!number.matches("\\d+")) continue;  
-        if (subject.isEmpty()) continue;  
+        addSpace(22);
 
-        result.add(new String[] {  
-            day, number, subject, start, end  
-        });  
-    }  
+        // ARCADE STATUS
 
-    return result;  
-}  
+        TextView status = text(
+            "▶ SYSTEM ONLINE     •     PLAYER 01",
+            10, CYAN, true
+        );
+        root.addView(status);
 
-String normalizeDay(String value) {  
+        addSpace(12);
 
-    String s = value.trim().toLowerCase();  
+        // HERO PANEL
 
-    if (s.startsWith("пон")) return "Понедельник";  
-    if (s.startsWith("вто")) return "Вторник";  
-    if (s.startsWith("сре")) return "Среда";  
-    if (s.startsWith("чет")) return "Четверг";  
-    if (s.startsWith("пят")) return "Пятница";  
+        ArrayList<String[]> lessons = getDayLessons();
 
-    return "";  
-}  
+        String firstTime = "09:00";
+        String lastTime = "15:10";
 
-ArrayList<String[]> getDayLessons() {  
+        if (!lessons.isEmpty()) {
+            firstTime = lessons.get(0)[3];
+            lastTime = lessons.get(lessons.size() - 1)[4];
+        }
 
-    ArrayList<String[]> all = getLessons();  
-    ArrayList<String[]> result = new ArrayList<>();  
+        LinearLayout hero = column();
+        hero.setPadding(dp(20), dp(22), dp(20), dp(22));
 
-    for (String[] lesson : all) {  
-        if (lesson[0].equals(selectedDay)) {  
-            result.add(lesson);  
-        }  
-    }  
+        hero.setBackground(
+            gradient ? gradientShape() : neonShape(accent, 8)
+        );
 
-    return result;  
-}  
+        TextView heroLabel = text(
+            " [ DAILY MISSION ] ",
+            11, Color.WHITE, true
+        );
+        hero.addView(heroLabel);
 
-void buildScreen() {  
+        TextView dayTitle = text(
+            selectedDay.toUpperCase(),
+            19, Color.WHITE, true
+        );
+        dayTitle.setPadding(0, dp(13), 0, dp(5));
+        hero.addView(dayTitle);
 
-    ScrollView scroll = new ScrollView(this);  
-    scroll.setFillViewport(true);  
-    scroll.setBackgroundColor(bg());  
+        hero.addView(text(
+            firstTime + "  >>  " + lastTime,
+            20, Color.WHITE, true
+        ));
 
-    root = column();  
-    root.setPadding(dp(20), dp(24), dp(20), dp(30));  
+        TextView count = text(
+            "TOTAL LESSONS: " + lessons.size(),
+            11, 0xFFFFFFFF, true
+        );
+        count.setPadding(0, dp(12), 0, 0);
+        hero.addView(count);
 
-    scroll.addView(root);  
-    setContentView(scroll);  
+        root.addView(hero, params(-1, -2));
 
-    LinearLayout header = new LinearLayout(this);  
-    header.setGravity(Gravity.CENTER_VERTICAL);  
+        addSpace(18);
 
-    LinearLayout titles = column();  
+        // IMPORT BUTTON
 
-    titles.addView(text(  
-        "SCHOOL TIME", 25, textColor(), true  
-    ));  
+        TextView importButton = text(
+            "＋  IMPORT SCHEDULE",
+            14, Color.WHITE, true
+        );
 
-    TextView subtitle = text(  
-        "ТВОЙ ШКОЛЬНЫЙ ПОМОЩНИК",  
-        10, mutedColor(), true  
-    );  
+        importButton.setGravity(Gravity.CENTER);
+        importButton.setBackground(neonShape(PINK, 8));
 
-    subtitle.setPadding(0, dp(4), 0, 0);  
-    titles.addView(subtitle);  
+        importButton.setOnClickListener(
+            v -> ScheduleImport.open(this)
+        );
 
-    header.addView(  
-        titles,  
-        new LinearLayout.LayoutParams(0, -2, 1)  
-    );  
+        root.addView(importButton, params(-1, dp(55)));
 
-    TextView settings = text("⚙", 27, accent, true);  
-    settings.setGravity(Gravity.CENTER);  
-    settings.setBackground(shape(cardColor(), 16));  
-    settings.setOnClickListener(v -> showSettings());  
+        addSpace(24);
 
-    header.addView(settings, params(dp(52), dp(52)));  
-    root.addView(header);  
+        // DAY SELECTOR
 
-    addSpace(25);  
+        root.addView(text(
+            "01 // SELECT DAY",
+            13, CYAN, true
+        ));
 
-    ArrayList<String[]> lessons = getDayLessons();  
+        addSpace(12);
 
-    String firstTime = "09:00";  
-    String lastTime = "15:10";  
+        HorizontalScrollView dayScroll =
+                new HorizontalScrollView(this);
 
-    if (!lessons.isEmpty()) {  
-        firstTime = lessons.get(0)[3];  
-        lastTime = lessons.get(lessons.size() - 1)[4];  
-    }  
+        dayScroll.setHorizontalScrollBarEnabled(false);
 
-    LinearLayout hero = column();  
+        LinearLayout dayRow = new LinearLayout(this);
+        dayRow.setOrientation(LinearLayout.HORIZONTAL);
 
-    hero.setPadding(dp(22), dp(22), dp(22), dp(22));  
+        for (String day : days) {
 
-    hero.setBackground(  
-        gradient ? gradientShape() : shape(accent, 25)  
-    );  
+            boolean selected = day.equals(selectedDay);
 
-    hero.addView(text(  
-        selectedDay.toUpperCase(),  
-        12, 0xFFE5EDFF, true  
-    ));  
+            TextView button = text(
+                day.substring(0, 3).toUpperCase(),
+                12,
+                selected ? Color.WHITE : mutedColor(),
+                true
+            );
 
-    TextView time = text(  
-        firstTime + " — " + lastTime,  
-        27, Color.WHITE, true  
-    );  
+            button.setGravity(Gravity.CENTER);
+            button.setPadding(
+                dp(15), dp(13), dp(15), dp(13)
+            );
 
-    time.setPadding(0, dp(10), 0, dp(6));  
-    hero.addView(time);  
+            button.setBackground(
+                shape(selected ? accent : cardColor(), 6)
+            );
 
-    hero.addView(text(  
-        lessons.size() + " уроков • Расписание на день",  
-        13, 0xFFE5EDFF, false  
-    ));  
+            LinearLayout.LayoutParams bp =
+                    params(-2, dp(44));
 
-    root.addView(hero, params(-1, -2));  
+            bp.rightMargin = dp(8);
+            dayRow.addView(button, bp);
 
-    addSpace(20);  
+            button.setOnClickListener(v -> {
+                selectedDay = day;
+                prefs.edit()
+                    .putString("selected_day", day)
+                    .apply();
+                buildScreen();
+            });
+        }
 
-    TextView importButton = text(  
-        "＋  ИМПОРТИРОВАТЬ РАСПИСАНИЕ",  
-        14, Color.WHITE, true  
-    );  
+        dayScroll.addView(dayRow);
+        root.addView(dayScroll);
 
-    importButton.setGravity(Gravity.CENTER);  
-    importButton.setBackground(shape(accent, 17));  
+        addSpace(25);
 
-    importButton.setOnClickListener(  
-        v -> ScheduleImport.open(this)  
-    );  
+        // LESSON LIST
 
-    root.addView(importButton, params(-1, dp(55)));  
+        LinearLayout section = new LinearLayout(this);
+        section.setGravity(Gravity.CENTER_VERTICAL);
 
-    addSpace(24);  
+        section.addView(
+            text("02 // MISSION LIST", 14, CYAN, true),
+            new LinearLayout.LayoutParams(0, -2, 1)
+        );
 
-    root.addView(text(  
-        "ДЕНЬ НЕДЕЛИ",  
-        14, textColor(), true  
-    ));  
+        section.addView(text(
+            lessons.size() + " FOUND",
+            10, PINK, true
+        ));
 
-    addSpace(10);  
+        root.addView(section);
 
-    HorizontalScrollView dayScroll = new HorizontalScrollView(this);  
-    dayScroll.setHorizontalScrollBarEnabled(false);  
+        addSpace(13);
 
-    LinearLayout dayRow = new LinearLayout(this);  
-    dayRow.setOrientation(LinearLayout.HORIZONTAL);  
+        if (lessons.isEmpty()) {
 
-    for (String day : days) {  
+            LinearLayout empty = column();
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(
+                dp(20), dp(30), dp(20), dp(30)
+            );
+            empty.setBackground(shape(cardColor(), 8));
 
-        TextView button = text(  
-            day.substring(0, 3),  
-            13,  
-            day.equals(selectedDay) ? Color.WHITE : mutedColor(),  
-            true  
-        );  
+            empty.addView(text(
+                "[ NO DATA FOUND ]",
+                15, PINK, true
+            ));
 
-        button.setGravity(Gravity.CENTER);  
-        button.setPadding(dp(17), dp(13), dp(17), dp(13));  
+            TextView hint = text(
+                "Import your HTML or XLSX schedule",
+                11, mutedColor(), false
+            );
 
-        button.setBackground(  
-            shape(  
-                day.equals(selectedDay) ? accent : cardColor(),  
-                14  
-            )  
-        );  
+            hint.setPadding(0, dp(10), 0, 0);
+            empty.addView(hint);
 
-        LinearLayout.LayoutParams bp = params(-2, dp(45));  
-        bp.rightMargin = dp(8);  
+            root.addView(empty, params(-1, -2));
 
-        dayRow.addView(button, bp);  
+        } else {
 
-        button.setOnClickListener(v -> {  
-            selectedDay = day;  
-            prefs.edit().putString("selected_day", day).apply();  
-            buildScreen();  
-        });  
-    }  
+            for (String[] lesson : lessons) {
 
-    dayScroll.addView(dayRow);  
-    root.addView(dayScroll);  
+                LinearLayout row = new LinearLayout(this);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(
+                    dp(13), dp(13), dp(13), dp(13)
+                );
 
-    addSpace(24);  
+                row.setBackground(shape(cardColor(), 7));
 
-    LinearLayout section = new LinearLayout(this);  
-    section.setGravity(Gravity.CENTER_VERTICAL);  
+                TextView number = text(
+                    "#" + lesson[1], 14, PINK, true
+                );
 
-    section.addView(  
-        text("РАСПИСАНИЕ", 16, textColor(), true),  
-        new LinearLayout.LayoutParams(0, -2, 1)  
-    );  
+                number.setGravity(Gravity.CENTER);
+                number.setBackground(shape(0xFF29203D, 5));
 
-    section.addView(text(  
-        lessons.size() + " УРОКОВ",  
-        11, accent, true  
-    ));  
+                row.addView(number, params(dp(52), dp(42)));
 
-    root.addView(section);  
+                LinearLayout info = column();
+                info.setPadding(dp(12), 0, 0, 0);
 
-    addSpace(12);  
+                info.addView(text(
+                    lesson[2], 14, textColor(), true
+                ));
 
-    if (lessons.isEmpty()) {  
+                TextView time = text(
+                    lesson[3] + "  -  " + lesson[4],
+                    11, CYAN, true
+                );
 
-        LinearLayout empty = column();  
-        empty.setGravity(Gravity.CENTER);  
-        empty.setPadding(dp(20), dp(30), dp(20), dp(30));  
-        empty.setBackground(shape(cardColor(), 18));  
+                time.setPadding(0, dp(5), 0, 0);
+                info.addView(time);
 
-        empty.addView(text(  
-            "На этот день пока нет уроков",  
-            15, textColor(), true  
-        ));  
+                row.addView(
+                    info,
+                    new LinearLayout.LayoutParams(0, -2, 1)
+                );
 
-        empty.addView(text(  
-            "Импортируй своё расписание через HTML или XLSX",  
-            12, mutedColor(), false  
-        ));  
+                LinearLayout.LayoutParams rp =
+                        params(-1, -2);
 
-        root.addView(empty, params(-1, -2));  
+                rp.bottomMargin = dp(9);
+                root.addView(row, rp);
+            }
+        }
 
-    } else {  
+        addSpace(20);
 
-        for (String[] lesson : lessons) {  
+        // APP DESIGN BUTTON
 
-            LinearLayout row = new LinearLayout(this);  
+        TextView design = text(
+            "⚙  APP CUSTOMIZATION",
+            13, Color.WHITE, true
+        );
 
-            row.setGravity(Gravity.CENTER_VERTICAL);  
-            row.setPadding(dp(15), dp(13), dp(15), dp(13));  
-            row.setBackground(shape(cardColor(), 17));  
+        design.setGravity(Gravity.CENTER);
+        design.setBackground(shape(PURPLE, 8));
+        design.setOnClickListener(v -> showSettings());
 
-            TextView number = text(  
-                lesson[1], 17, accent, true  
-            );  
+        root.addView(design, params(-1, dp(53)));
 
-            number.setGravity(Gravity.CENTER);  
-            number.setBackground(  
-                shape(  
-                    light ? 0xFFE7EEFF : 0xFF202D49,  
-                    12  
-                )  
-            );  
+        addSpace(10);
 
-            row.addView(number, params(dp(39), dp(39)));  
+        // WIDGET SETTINGS BUTTON
 
-            LinearLayout info = column();  
-            info.setPadding(dp(13), 0, 0, 0);  
+        TextView widgetSettings = text(
+            "▣  WIDGET CUSTOMIZATION",
+            13, Color.WHITE, true
+        );
 
-            info.addView(text(  
-                lesson[2], 15, textColor(), true  
-            ));  
+        widgetSettings.setGravity(Gravity.CENTER);
+        widgetSettings.setBackground(shape(0xFF202D49, 8));
 
-            info.addView(text(  
-                lesson[3] + " — " + lesson[4],  
-                12, mutedColor(), false  
-            ));  
+        widgetSettings.setOnClickListener(v -> {
+            startActivity(
+                new Intent(this, WidgetSettingsActivity.class)
+            );
+        });
 
-            row.addView(  
-                info,  
-                new LinearLayout.LayoutParams(0, -2, 1)  
-            );  
+        root.addView(
+            widgetSettings,
+            params(-1, dp(53))
+        );
 
-            row.addView(text("●", 10, accent, true));  
+        addSpace(18);
 
-            LinearLayout.LayoutParams rp = params(-1, -2);  
-            rp.bottomMargin = dp(9);  
+        TextView footer = text(
+            "SCHOOL TIME  //  ARCADE SYSTEM",
+            9, mutedColor(), true
+        );
+        footer.setGravity(Gravity.CENTER);
+        root.addView(footer);
+    }
 
-            root.addView(row, rp);  
-        }  
-    }  
+    void addSpace(int height) {
+        View space = new View(this);
+        root.addView(space, params(1, dp(height)));
+    }
 
-    addSpace(18);  
+    void showSettings() {
 
-    TextView design = text(  
-        "⚙  НАСТРОИТЬ ОФОРМЛЕНИЕ",  
-        14, Color.WHITE, true  
-    );  
+        LinearLayout panel = column();
+        panel.setPadding(
+            dp(18), dp(12), dp(18), dp(12)
+        );
+        panel.setBackgroundColor(bg());
 
-    design.setGravity(Gravity.CENTER);  
-    design.setBackground(shape(accent, 17));  
-    design.setOnClickListener(v -> showSettings());  
+        panel.addView(text(
+            "SELECT COLOR THEME",
+            15, CYAN, true
+        ));
 
-    root.addView(design, params(-1, dp(55)));
-    addSpace(10);
+        addDialogSpace(panel, 12);
 
-TextView widgetSettings = text(
-    "▣  НАСТРОИТЬ ВИДЖЕТ",
-    14, Color.WHITE, true
-);
+        for (int i = 0; i < themeNames.length; i++) {
 
-widgetSettings.setGravity(Gravity.CENTER);
-widgetSettings.setBackground(shape(0xFF202D49, 17));
+            final int index = i;
 
-widgetSettings.setOnClickListener(v -> {
-    startActivity(new Intent(this, WidgetSettingsActivity.class));
-});
+            LinearLayout item = new LinearLayout(this);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setPadding(
+                dp(10), dp(10), dp(10), dp(10)
+            );
 
-root.addView(widgetSettings, params(-1, dp(55)));
-}  
+            View dot = new View(this);
+            dot.setBackground(shape(colors[i], 5));
 
-void addSpace(int height) {  
-    View space = new View(this);  
-    root.addView(space, params(1, dp(height)));  
-}  
+            item.addView(dot, params(dp(27), dp(27)));
 
-void showSettings() {  
+            TextView name = text(
+                themeNames[i], 13, textColor(), true
+            );
 
-    LinearLayout panel = column();  
-    panel.setPadding(dp(20), dp(12), dp(20), dp(12));  
-    panel.setBackgroundColor(bg());  
+            name.setPadding(dp(12), 0, 0, 0);
 
-    panel.addView(text(  
-        "Цветовая тема", 17, textColor(), true  
-    ));  
+            item.addView(
+                name,
+                new LinearLayout.LayoutParams(0, -2, 1)
+            );
 
-    addDialogSpace(panel, 12);  
+            if (accent == colors[i]) {
+                item.addView(text("✓", 17, CYAN, true));
+            }
 
-    for (int i = 0; i < themeNames.length; i++) {  
+            item.setOnClickListener(v -> {
+                accent = colors[index];
 
-        final int index = i;  
+                prefs.edit()
+                    .putInt("accent", accent)
+                    .apply();
 
-        LinearLayout item = new LinearLayout(this);  
-        item.setGravity(Gravity.CENTER_VERTICAL);  
-        item.setPadding(dp(10), dp(9), dp(10), dp(9));  
+                buildScreen();
+                updateWidget();
+            });
 
-        View dot = new View(this);  
-        dot.setBackground(shape(colors[i], 30));  
+            panel.addView(item);
+        }
 
-        item.addView(dot, params(dp(28), dp(28)));  
+        addDialogSpace(panel, 15);
 
-        TextView name = text(  
-            themeNames[i], 15, textColor(), false  
-        );  
+        Switch gradientSwitch = new Switch(this);
+        gradientSwitch.setText("NEON GRADIENT");
+        gradientSwitch.setTextColor(textColor());
+        gradientSwitch.setChecked(gradient);
 
-        name.setPadding(dp(12), 0, 0, 0);  
+        gradientSwitch.setOnCheckedChangeListener(
+            (button, checked) -> {
+                gradient = checked;
 
-        item.addView(  
-            name,  
-            new LinearLayout.LayoutParams(0, -2, 1)  
-        );  
+                prefs.edit()
+                    .putBoolean("gradient", gradient)
+                    .apply();
 
-        if (accent == colors[i]) {  
-            item.addView(text("✓", 18, accent, true));  
-        }  
+                buildScreen();
+                updateWidget();
+            }
+        );
 
-        item.setOnClickListener(v -> {  
-            accent = colors[index];  
-            prefs.edit().putInt("accent", accent).apply();  
-            buildScreen();  
-            updateWidget();  
-        });  
+        panel.addView(gradientSwitch);
 
-        panel.addView(item);  
-    }  
+        addDialogSpace(panel, 12);
 
-    addDialogSpace(panel, 15);  
+        Switch lightSwitch = new Switch(this);
+        lightSwitch.setText("LIGHT MODE");
+        lightSwitch.setTextColor(textColor());
+        lightSwitch.setChecked(light);
 
-    Switch gradientSwitch = new Switch(this);  
-    gradientSwitch.setText("Градиент");  
-    gradientSwitch.setTextColor(textColor());  
-    gradientSwitch.setChecked(gradient);  
+        lightSwitch.setOnCheckedChangeListener(
+            (button, checked) -> {
+                light = checked;
 
-    gradientSwitch.setOnCheckedChangeListener((button, checked) -> {  
-        gradient = checked;  
-        prefs.edit().putBoolean("gradient", gradient).apply();  
-        buildScreen();  
-        updateWidget();  
-    });  
+                prefs.edit()
+                    .putBoolean("light", light)
+                    .apply();
 
-    panel.addView(gradientSwitch);  
+                getWindow().setStatusBarColor(bg());
+                getWindow().setNavigationBarColor(bg());
 
-    addDialogSpace(panel, 12);  
+                buildScreen();
+                updateWidget();
+            }
+        );
 
-    Switch lightSwitch = new Switch(this);  
-    lightSwitch.setText("Светлая тема");  
-    lightSwitch.setTextColor(textColor());  
-    lightSwitch.setChecked(light);  
+        panel.addView(lightSwitch);
 
-    lightSwitch.setOnCheckedChangeListener((button, checked) -> {  
-        light = checked;  
-        prefs.edit().putBoolean("light", light).apply();  
+        ScrollView sc = new ScrollView(this);
+        sc.addView(panel);
 
-        getWindow().setStatusBarColor(bg());  
-        getWindow().setNavigationBarColor(bg());  
+        new AlertDialog.Builder(this)
+            .setTitle("ARCADE SETTINGS")
+            .setView(sc)
+            .setPositiveButton("CLOSE", null)
+            .show();
+    }
 
-        buildScreen();  
-        updateWidget();  
-    });  
+    void addDialogSpace(LinearLayout panel, int height) {
+        View v = new View(this);
+        panel.addView(v, params(1, dp(height)));
+    }
 
-    panel.addView(lightSwitch);  
+    void updateWidget() {
 
-    ScrollView sc = new ScrollView(this);  
-    sc.addView(panel);  
+        Intent intent = new Intent(this, SchoolWidget.class);
 
-    new AlertDialog.Builder(this)  
-        .setTitle("Оформление")  
-        .setView(sc)  
-        .setPositiveButton("Готово", null)  
-        .show();  
-}  
+        intent.setAction(
+            AppWidgetManager.ACTION_APPWIDGET_UPDATE
+        );
 
-void addDialogSpace(LinearLayout panel, int height) {  
-    View v = new View(this);  
-    panel.addView(v, params(1, dp(height)));  
-}  
+        int[] ids = AppWidgetManager
+            .getInstance(this)
+            .getAppWidgetIds(
+                new android.content.ComponentName(
+                    this, SchoolWidget.class
+                )
+            );
 
-void updateWidget() {  
+        intent.putExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_IDS,
+            ids
+        );
 
-    Intent intent = new Intent(this, SchoolWidget.class);  
+        sendBroadcast(intent);
+    }
 
-    intent.setAction(  
-        AppWidgetManager.ACTION_APPWIDGET_UPDATE  
-    );  
+    @Override
+    protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data
+    ) {
+        super.onActivityResult(
+            requestCode, resultCode, data
+        );
 
-    int[] ids = AppWidgetManager  
-        .getInstance(this)  
-        .getAppWidgetIds(  
-            new android.content.ComponentName(  
-                this, SchoolWidget.class  
-            )  
-        );  
+        if (requestCode == ScheduleImport.REQUEST_CODE
+                && resultCode == RESULT_OK
+                && data != null) {
 
-    intent.putExtra(  
-        AppWidgetManager.EXTRA_APPWIDGET_IDS,  
-        ids  
-    );  
+            try {
 
-    sendBroadcast(intent);  
-}  
+                String result = ScheduleImport.read(
+                    this, data.getData()
+                );
 
-@Override  
-protected void onActivityResult(  
-    int requestCode,  
-    int resultCode,  
-    Intent data  
-) {  
-    super.onActivityResult(requestCode, resultCode, data);  
+                prefs.edit()
+                    .putString("schedule_data", result)
+                    .apply();
 
-    if (requestCode == ScheduleImport.REQUEST_CODE  
-            && resultCode == RESULT_OK  
-            && data != null) {  
+                ArrayList<String[]> all = getLessons();
 
-        try {  
+                if (!hasDay(selectedDay, all)) {
+                    selectedDay = "Понедельник";
+                }
 
-            String result = ScheduleImport.read(  
-                this, data.getData()  
-            );  
+                prefs.edit()
+                    .putString("selected_day", selectedDay)
+                    .apply();
 
-            prefs.edit()  
-                .putString("schedule_data", result)  
-                .apply();  
+                buildScreen();
+                updateWidget();
 
-            ArrayList<String[]> all = getLessons();  
+                new AlertDialog.Builder(this)
+                    .setTitle("SCHEDULE SAVED")
+                    .setMessage(
+                        "Расписание успешно импортировано."
+                    )
+                    .setPositiveButton("OK", null)
+                    .show();
 
-            if (!hasDay(selectedDay, all)) {  
-                selectedDay = "Понедельник";  
-            }  
+            } catch (Exception e) {
 
-            prefs.edit()  
-                .putString("selected_day", selectedDay)  
-                .apply();  
+                new AlertDialog.Builder(this)
+                    .setTitle("IMPORT ERROR")
+                    .setMessage(String.valueOf(e.getMessage()))
+                    .setPositiveButton("OK", null)
+                    .show();
+            }
+        }
+    }
 
-            buildScreen();  
-            updateWidget();  
+    boolean hasDay(
+        String day,
+        ArrayList<String[]> all
+    ) {
+        for (String[] lesson : all) {
+            if (lesson[0].equals(day)) return true;
+        }
 
-            new AlertDialog.Builder(this)  
-                .setTitle("Расписание сохранено")  
-                .setMessage(  
-                    "Файл прочитан. Теперь предметы должны отображаться по дням недели."  
-                )  
-                .setPositiveButton("Отлично", null)  
-                .show();  
-
-        } catch (Exception e) {  
-
-            new AlertDialog.Builder(this)  
-                .setTitle("Ошибка импорта")  
-                .setMessage(String.valueOf(e.getMessage()))  
-                .setPositiveButton("ОК", null)  
-                .show();  
-        }  
-    }  
-}  
-
-boolean hasDay(String day, ArrayList<String[]> all) {  
-
-    for (String[] lesson : all) {  
-        if (lesson[0].equals(day)) return true;  
-    }  
-
-    return false;  
+        return false;
+    }
 }
-
-             }
