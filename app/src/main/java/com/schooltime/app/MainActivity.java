@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -105,7 +107,7 @@ public class MainActivity extends Activity {
     }
 
     int textColor() {
-        return light ? 0xFF171329 : 0xFFFFFFFF;
+        return light ? 0xFF171329 : Color.WHITE;
     }
 
     int mutedColor() {
@@ -114,22 +116,22 @@ public class MainActivity extends Activity {
 
     int dp(float v) {
         return (int)(v * getResources()
-                .getDisplayMetrics().density);
+            .getDisplayMetrics().density);
     }
 
     GradientDrawable shape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        d.setStroke(dp(1), light ? 0xFFDDDAE9 : 0xFF39304F);
+        d.setCornerRadius(dp(2));
+        d.setStroke(dp(2), 0xFF59406F);
         return d;
     }
 
     GradientDrawable neonShape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        d.setStroke(dp(2), 0xFFFFFFFF);
+        d.setCornerRadius(dp(2));
+        d.setStroke(dp(3), CYAN);
         return d;
     }
 
@@ -138,7 +140,7 @@ public class MainActivity extends Activity {
             GradientDrawable.Orientation.LEFT_RIGHT,
             new int[] { PINK, PURPLE, CYAN }
         );
-        d.setCornerRadius(dp(8));
+        d.setCornerRadius(dp(3));
         return d;
     }
 
@@ -147,8 +149,10 @@ public class MainActivity extends Activity {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setTypeface(Typeface.MONOSPACE,
-                bold ? Typeface.BOLD : Typeface.NORMAL);
+        t.setTypeface(
+            Typeface.MONOSPACE,
+            bold ? Typeface.BOLD : Typeface.NORMAL
+        );
         return t;
     }
 
@@ -221,15 +225,27 @@ public class MainActivity extends Activity {
 
     void buildScreen() {
 
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(bg());
+
+        PixelBackdrop backdrop = new PixelBackdrop(this);
+
+        frame.addView(backdrop,
+            new FrameLayout.LayoutParams(-1, -1));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(bg());
+        scroll.setBackgroundColor(Color.TRANSPARENT);
 
         root = column();
         root.setPadding(dp(18), dp(22), dp(18), dp(30));
 
         scroll.addView(root);
-        setContentView(scroll);
+
+        frame.addView(scroll,
+            new FrameLayout.LayoutParams(-1, -1));
+
+        setContentView(frame);
 
         // HEADER
 
@@ -257,7 +273,7 @@ public class MainActivity extends Activity {
 
         TextView settings = text("⚙", 25, CYAN, true);
         settings.setGravity(Gravity.CENTER);
-        settings.setBackground(shape(cardColor(), 8));
+        settings.setBackground(shape(cardColor(), 2));
         settings.setOnClickListener(v -> showSettings());
 
         header.addView(settings, params(dp(50), dp(50)));
@@ -265,17 +281,14 @@ public class MainActivity extends Activity {
 
         addSpace(22);
 
-        // ARCADE STATUS
-
-        TextView status = text(
-            "▶ SYSTEM ONLINE     •     PLAYER 01",
+        root.addView(text(
+            "▶ SYSTEM ONLINE  //  PLAYER 01",
             10, CYAN, true
-        );
-        root.addView(status);
+        ));
 
         addSpace(12);
 
-        // HERO PANEL
+        // DAILY MISSION
 
         ArrayList<String[]> lessons = getDayLessons();
 
@@ -291,31 +304,32 @@ public class MainActivity extends Activity {
         hero.setPadding(dp(20), dp(22), dp(20), dp(22));
 
         hero.setBackground(
-            gradient ? gradientShape() : neonShape(accent, 8)
+            gradient ? gradientShape() : neonShape(accent, 2)
         );
 
-        TextView heroLabel = text(
-            " [ DAILY MISSION ] ",
+        hero.addView(text(
+            "[ DAILY MISSION ]",
             11, Color.WHITE, true
-        );
-        hero.addView(heroLabel);
+        ));
 
         TextView dayTitle = text(
             selectedDay.toUpperCase(),
             19, Color.WHITE, true
         );
+
         dayTitle.setPadding(0, dp(13), 0, dp(5));
         hero.addView(dayTitle);
 
         hero.addView(text(
-            firstTime + "  >>  " + lastTime,
+            firstTime + " >> " + lastTime,
             20, Color.WHITE, true
         ));
 
         TextView count = text(
             "TOTAL LESSONS: " + lessons.size(),
-            11, 0xFFFFFFFF, true
+            11, Color.WHITE, true
         );
+
         count.setPadding(0, dp(12), 0, 0);
         hero.addView(count);
 
@@ -323,7 +337,7 @@ public class MainActivity extends Activity {
 
         addSpace(18);
 
-        // IMPORT BUTTON
+        // IMPORT
 
         TextView importButton = text(
             "＋  IMPORT SCHEDULE",
@@ -331,7 +345,7 @@ public class MainActivity extends Activity {
         );
 
         importButton.setGravity(Gravity.CENTER);
-        importButton.setBackground(neonShape(PINK, 8));
+        importButton.setBackground(neonShape(PINK, 2));
 
         importButton.setOnClickListener(
             v -> ScheduleImport.open(this)
@@ -341,7 +355,7 @@ public class MainActivity extends Activity {
 
         addSpace(24);
 
-        // DAY SELECTOR
+        // DAYS
 
         root.addView(text(
             "01 // SELECT DAY",
@@ -351,7 +365,7 @@ public class MainActivity extends Activity {
         addSpace(12);
 
         HorizontalScrollView dayScroll =
-                new HorizontalScrollView(this);
+            new HorizontalScrollView(this);
 
         dayScroll.setHorizontalScrollBarEnabled(false);
 
@@ -375,20 +389,22 @@ public class MainActivity extends Activity {
             );
 
             button.setBackground(
-                shape(selected ? accent : cardColor(), 6)
+                shape(selected ? accent : cardColor(), 2)
             );
 
             LinearLayout.LayoutParams bp =
-                    params(-2, dp(44));
+                params(-2, dp(44));
 
             bp.rightMargin = dp(8);
             dayRow.addView(button, bp);
 
             button.setOnClickListener(v -> {
                 selectedDay = day;
+
                 prefs.edit()
                     .putString("selected_day", day)
                     .apply();
+
                 buildScreen();
             });
         }
@@ -398,7 +414,7 @@ public class MainActivity extends Activity {
 
         addSpace(25);
 
-        // LESSON LIST
+        // LESSONS
 
         LinearLayout section = new LinearLayout(this);
         section.setGravity(Gravity.CENTER_VERTICAL);
@@ -424,7 +440,8 @@ public class MainActivity extends Activity {
             empty.setPadding(
                 dp(20), dp(30), dp(20), dp(30)
             );
-            empty.setBackground(shape(cardColor(), 8));
+
+            empty.setBackground(shape(cardColor(), 2));
 
             empty.addView(text(
                 "[ NO DATA FOUND ]",
@@ -451,14 +468,14 @@ public class MainActivity extends Activity {
                     dp(13), dp(13), dp(13), dp(13)
                 );
 
-                row.setBackground(shape(cardColor(), 7));
+                row.setBackground(shape(cardColor(), 2));
 
                 TextView number = text(
                     "#" + lesson[1], 14, PINK, true
                 );
 
                 number.setGravity(Gravity.CENTER);
-                number.setBackground(shape(0xFF29203D, 5));
+                number.setBackground(shape(0xFF29203D, 2));
 
                 row.addView(number, params(dp(52), dp(42)));
 
@@ -483,7 +500,7 @@ public class MainActivity extends Activity {
                 );
 
                 LinearLayout.LayoutParams rp =
-                        params(-1, -2);
+                    params(-1, -2);
 
                 rp.bottomMargin = dp(9);
                 root.addView(row, rp);
@@ -492,7 +509,7 @@ public class MainActivity extends Activity {
 
         addSpace(20);
 
-        // APP DESIGN BUTTON
+        // APP SETTINGS
 
         TextView design = text(
             "⚙  APP CUSTOMIZATION",
@@ -500,14 +517,14 @@ public class MainActivity extends Activity {
         );
 
         design.setGravity(Gravity.CENTER);
-        design.setBackground(shape(PURPLE, 8));
+        design.setBackground(neonShape(PURPLE, 2));
         design.setOnClickListener(v -> showSettings());
 
         root.addView(design, params(-1, dp(53)));
 
         addSpace(10);
 
-        // WIDGET SETTINGS BUTTON
+        // WIDGET SETTINGS
 
         TextView widgetSettings = text(
             "▣  WIDGET CUSTOMIZATION",
@@ -515,7 +532,9 @@ public class MainActivity extends Activity {
         );
 
         widgetSettings.setGravity(Gravity.CENTER);
-        widgetSettings.setBackground(shape(0xFF202D49, 8));
+        widgetSettings.setBackground(
+            neonShape(0xFF202D49, 2)
+        );
 
         widgetSettings.setOnClickListener(v -> {
             startActivity(
@@ -523,17 +542,15 @@ public class MainActivity extends Activity {
             );
         });
 
-        root.addView(
-            widgetSettings,
-            params(-1, dp(53))
-        );
+        root.addView(widgetSettings, params(-1, dp(53)));
 
         addSpace(18);
 
         TextView footer = text(
-            "SCHOOL TIME  //  ARCADE SYSTEM",
+            "SCHOOL TIME // ARCADE SYSTEM",
             9, mutedColor(), true
         );
+
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
     }
@@ -569,7 +586,7 @@ public class MainActivity extends Activity {
             );
 
             View dot = new View(this);
-            dot.setBackground(shape(colors[i], 5));
+            dot.setBackground(shape(colors[i], 2));
 
             item.addView(dot, params(dp(27), dp(27)));
 
@@ -753,5 +770,111 @@ public class MainActivity extends Activity {
         }
 
         return false;
+    }
+
+    // PIXEL ART BACKGROUND
+
+    class PixelBackdrop extends View {
+
+        Paint paint = new Paint();
+
+        String[] tiger = {
+            "....PP....PP....",
+            "...PPPP..PPPP...",
+            "..PDDPP..PPDDP..",
+            ".PDDDDPPPPDDDDP.",
+            ".PDDDDDDDDDDDDP.",
+            "PPDDCCDDDDCCDDPP",
+            "PPDDCCDDDDCCDDPP",
+            "PPDDDDDDDDDDDDPP",
+            ".PPDDDDDDDDDDPP.",
+            "..PPDDDDDDDDPP..",
+            "...PPDDDDDDPP...",
+            "....PPDDDDPP....",
+            ".....PPDDPP.....",
+            "......PPPP......",
+            "......DDDD......",
+            ".....DD..DD....."
+        };
+
+        PixelBackdrop(Activity context) {
+            super(context);
+            paint.setAntiAlias(false);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+
+            canvas.drawColor(0xFF090817);
+
+            float w = getWidth();
+            float h = getHeight();
+
+            // PIXEL GRID
+
+            paint.setColor(0xFF171329);
+
+            float grid = dp(18);
+
+            for (float x = 0; x < w; x += grid) {
+                for (float y = 0; y < h; y += grid) {
+                    canvas.drawRect(
+                        x, y,
+                        x + dp(1), y + dp(1),
+                        paint
+                    );
+                }
+            }
+
+            // TIGER MASK PIXELS
+
+            float cell = Math.min(w / 22f, dp(25));
+
+            float startX = w - cell * 19;
+            float startY = h * 0.17f;
+
+            for (int row = 0; row < tiger.length; row++) {
+                String line = tiger[row];
+
+                for (int col = 0; col < line.length(); col++) {
+                    char pixel = line.charAt(col);
+
+                    if (pixel == '.') continue;
+
+                    if (pixel == 'P') {
+                        paint.setColor(0x553D174F);
+                    } else if (pixel == 'D') {
+                        paint.setColor(0x884C286E);
+                    } else if (pixel == 'C') {
+                        paint.setColor(0x667000AA);
+                    }
+
+                    float left = startX + col * cell;
+                    float top = startY + row * cell;
+
+                    canvas.drawRect(
+                        left, top,
+                        left + cell, top + cell,
+                        paint
+                    );
+                }
+            }
+
+            // NEON PIXELS
+
+            paint.setColor(0x553D174F);
+
+            for (int i = 0; i < 12; i++) {
+                float x = (i * dp(67)) % w;
+                float y = h * 0.75f + (i % 4) * dp(35);
+
+                canvas.drawRect(
+                    x, y,
+                    x + dp(5), y + dp(5),
+                    paint
+                );
+            }
+        }
     }
 }
