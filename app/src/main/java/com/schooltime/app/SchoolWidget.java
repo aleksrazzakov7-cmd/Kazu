@@ -79,6 +79,31 @@ public class SchoolWidget extends AppWidgetProvider {
             );
 
             fillWidget(context, views);
+
+            Intent settingsIntent =
+                    new Intent(context, MainActivity.class);
+
+            settingsIntent.putExtra("open_settings", true);
+            settingsIntent.setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            );
+
+            PendingIntent settingsPending =
+                    PendingIntent.getActivity(
+                            context,
+                            2001,
+                            settingsIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT |
+                            PendingIntent.FLAG_IMMUTABLE
+                    );
+
+            views.setOnClickPendingIntent(
+                    R.id.widget_settings,
+                    settingsPending
+            );
+
             manager.updateAppWidget(id, views);
         }
     }
