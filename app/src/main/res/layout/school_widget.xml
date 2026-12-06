@@ -2,27 +2,37 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:padding="10dp"
-    android:background="#171F35">
+    android:padding="8dp"
+    android:background="@drawable/widget_panel">
 
     <TextView
         android:id="@+id/widget_title"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="SCHOOL TIME&#10;&#10;40 МИН&#10;&#10;09:00 — 09:40&#10;&#10;СЕЙЧАС ИДЁТ 1 УРОК&#10;Математика"
+        android:layout_weight="1.15"
+        android:layout_margin="4dp"
+        android:padding="14dp"
+        android:gravity="center_vertical"
+        android:background="@drawable/widget_card"
+        android:text="SCHOOL TIME"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"/>
+        android:textSize="14sp"
+        android:lineSpacingExtra="5dp"
+        android:maxLines="12"/>
 
     <TextView
         android:id="@+id/widget_upcoming"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="ДАЛЕЕ&#10;&#10;2. Русский&#10;09:50 — 10:30&#10;&#10;3. Литература&#10;10:50 — 11:30"
-        android:textColor="#B9A0FF"
-        android:textSize="13sp"/>
+        android:layout_weight="0.85"
+        android:layout_margin="4dp"
+        android:padding="13dp"
+        android:gravity="center_vertical"
+        android:background="@drawable/widget_card"
+        android:text="ДАЛЕЕ"
+        android:textColor="#D7DFFF"
+        android:textSize="13sp"
+        android:lineSpacingExtra="6dp"
+        android:maxLines="12"/>
 
 </LinearLayout>
