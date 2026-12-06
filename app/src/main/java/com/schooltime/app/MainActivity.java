@@ -99,11 +99,11 @@ public class MainActivity extends Activity {
     }
 
     int bg() {
-        return light ? 0xFFF1F0F8 : 0xFF090817;
+        return light ? 0xFFF1F0F8 : 0xFF080611;
     }
 
     int cardColor() {
-        return light ? 0xFFFFFFFF : 0xFF171329;
+        return light ? 0xFFFFFFFF : 0xFF151020;
     }
 
     int textColor() {
@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
     }
 
     int mutedColor() {
-        return light ? 0xFF68758A : 0xFFAAA4C2;
+        return light ? 0xFF68758A : 0xFF91899F;
     }
 
     int dp(float v) {
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(dp(2));
-        d.setStroke(dp(2), 0xFF59406F);
+        d.setStroke(dp(1), 0xFF49304F);
         return d;
     }
 
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(dp(2));
-        d.setStroke(dp(3), CYAN);
+        d.setStroke(dp(2), CYAN);
         return d;
     }
 
@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
             GradientDrawable.Orientation.LEFT_RIGHT,
             new int[] { PINK, PURPLE, CYAN }
         );
-        d.setCornerRadius(dp(3));
+        d.setCornerRadius(dp(2));
         return d;
     }
 
@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
         ));
 
         TextView subtitle = text(
-            "// MIAMI ARCADE EDITION",
+            "MIAMI // NIGHT SHIFT",
             10, CYAN, true
         );
 
@@ -271,7 +271,7 @@ public class MainActivity extends Activity {
             new LinearLayout.LayoutParams(0, -2, 1)
         );
 
-        TextView settings = text("⚙", 25, CYAN, true);
+        TextView settings = text("▣", 23, CYAN, true);
         settings.setGravity(Gravity.CENTER);
         settings.setBackground(shape(cardColor(), 2));
         settings.setOnClickListener(v -> showSettings());
@@ -282,7 +282,7 @@ public class MainActivity extends Activity {
         addSpace(22);
 
         root.addView(text(
-            "▶ SYSTEM ONLINE  //  PLAYER 01",
+            "■ SYSTEM ONLINE  /  PLAYER 01",
             10, CYAN, true
         ));
 
@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
         hero.addView(dayTitle);
 
         hero.addView(text(
-            firstTime + " >> " + lastTime,
+            firstTime + "  >>  " + lastTime,
             20, Color.WHITE, true
         ));
 
@@ -547,7 +547,7 @@ public class MainActivity extends Activity {
         addSpace(18);
 
         TextView footer = text(
-            "SCHOOL TIME // ARCADE SYSTEM",
+            "MIAMI NIGHT SHIFT  //  END OF LINE",
             9, mutedColor(), true
         );
 
@@ -772,108 +772,229 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    // PIXEL ART BACKGROUND
+    // MIAMI TIGER PIXEL ART BACKGROUND
 
     class PixelBackdrop extends View {
 
         Paint paint = new Paint();
 
         String[] tiger = {
-            "....PP....PP....",
-            "...PPPP..PPPP...",
-            "..PDDPP..PPDDP..",
-            ".PDDDDPPPPDDDDP.",
-            ".PDDDDDDDDDDDDP.",
-            "PPDDCCDDDDCCDDPP",
-            "PPDDCCDDDDCCDDPP",
-            "PPDDDDDDDDDDDDPP",
-            ".PPDDDDDDDDDDPP.",
-            "..PPDDDDDDDDPP..",
-            "...PPDDDDDDPP...",
-            "....PPDDDDPP....",
-            ".....PPDDPP.....",
-            "......PPPP......",
-            "......DDDD......",
-            ".....DD..DD....."
+            ".....PPPP........PPPP.....",
+            "....POOOPP......PPOOOP....",
+            "...POOOOOPP....PPOOOOOP...",
+            "..POOOOOOOPP..PPOOOOOOOP..",
+            ".POOOOOOOOOPPPPOOOOOOOOOP.",
+            "PPOOOOOOOOOOOOOOOOOOOOOOPP",
+            "PPOOOOOOOOOOOOOOOOOOOOOOPP",
+            "PPOOOOOSSOOOOOOOOSSOOOOOPP",
+            "PPOOOOSSSSOOOOOOSSSSOOOOPP",
+            "PPOOOOSCCSOOOOOOSCCSOOOOPP",
+            "PPOOOOSSSSOOOOOOSSSSOOOOPP",
+            ".PPOOOOOOOOOOOOOOOOOOOOPP.",
+            "..PPOOOOSSSSSSSSOOOOOPP..",
+            "...PPOOOSSSSSSSSOOOPP...",
+            "....PPOOOSSSSSSOOOPP....",
+            ".....PPOOOSSSSOOOPP.....",
+            "......PPOOOOOOOOPP......",
+            ".......PPOOOOOOPP.......",
+            "........PPOOOOPP........",
+            ".........PPOOPP.........",
+            "..........PPPP.........."
         };
 
         PixelBackdrop(Activity context) {
             super(context);
             paint.setAntiAlias(false);
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        void rect(Canvas canvas, int color,
+                  float x, float y, float width, float height) {
+            paint.setColor(color);
+            canvas.drawRect(
+                x, y, x + width, y + height, paint
+            );
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
 
-            canvas.drawColor(0xFF090817);
+            canvas.drawColor(bg());
 
             float w = getWidth();
             float h = getHeight();
 
-            // PIXEL GRID
+            if (w <= 0 || h <= 0) return;
 
-            paint.setColor(0xFF171329);
+            // RETRO GRID
 
-            float grid = dp(18);
+            float grid = dp(20);
 
             for (float x = 0; x < w; x += grid) {
-                for (float y = 0; y < h; y += grid) {
-                    canvas.drawRect(
-                        x, y,
-                        x + dp(1), y + dp(1),
-                        paint
-                    );
-                }
+                rect(canvas, 0x181D9AFF,
+                    x, 0, dp(1), h);
             }
 
-            // TIGER MASK PIXELS
+            for (float y = 0; y < h; y += grid) {
+                rect(canvas, 0x181D9AFF,
+                    0, y, w, dp(1));
+            }
 
-            float cell = Math.min(w / 22f, dp(25));
+            // HORIZON NEON
 
-            float startX = w - cell * 19;
-            float startY = h * 0.17f;
+            float horizon = h * 0.30f;
+
+            rect(canvas, 0x22FF2E88,
+                0, horizon, w, dp(2));
+
+            rect(canvas, 0x1800E5FF,
+                0, horizon + dp(5), w, dp(1));
+
+            // SUNSET PIXEL SUN
+
+            float sunX = w - dp(75);
+            float sunY = dp(105);
+            float sunSize = dp(8);
+
+            int[] sunColors = {
+                0x55FF2E88,
+                0x44FF963D,
+                0x3300E5FF
+            };
+
+            for (int i = 0; i < 3; i++) {
+                paint.setColor(sunColors[i]);
+                canvas.drawCircle(
+                    sunX, sunY,
+                    dp(35 + i * 13), paint
+                );
+            }
+
+            for (int i = 0; i < 5; i++) {
+                rect(canvas, 0xAAFF963D,
+                    sunX - dp(35),
+                    sunY - dp(18) + i * dp(10),
+                    dp(70), sunSize);
+            }
+
+            // TIGER MASK SHADOW
+
+            float cell = Math.min(
+                dp(13), w / 29f
+            );
+
+            float maskWidth = cell * 27;
+            float startX = (w - maskWidth) / 2f;
+            float startY = dp(145);
+
+            // MASK GLOW
+
+            paint.setColor(0x22FF2E88);
+            canvas.drawRect(
+                startX - dp(12),
+                startY - dp(12),
+                startX + maskWidth + dp(12),
+                startY + tiger.length * cell + dp(12),
+                paint
+            );
+
+            // MASK PIXELS
 
             for (int row = 0; row < tiger.length; row++) {
                 String line = tiger[row];
 
                 for (int col = 0; col < line.length(); col++) {
+
                     char pixel = line.charAt(col);
 
                     if (pixel == '.') continue;
 
-                    if (pixel == 'P') {
-                        paint.setColor(0x553D174F);
-                    } else if (pixel == 'D') {
-                        paint.setColor(0x884C286E);
-                    } else if (pixel == 'C') {
-                        paint.setColor(0x667000AA);
+                    int color;
+
+                    switch (pixel) {
+                        case 'P':
+                            color = 0xCC29143E;
+                            break;
+
+                        case 'O':
+                            color = 0x997F3B32;
+                            break;
+
+                        case 'S':
+                            color = 0xBB24132D;
+                            break;
+
+                        case 'C':
+                            color = 0xCC00D9FF;
+                            break;
+
+                        default:
+                            color = 0xFF000000;
                     }
 
-                    float left = startX + col * cell;
-                    float top = startY + row * cell;
+                    float x = startX + col * cell;
+                    float y = startY + row * cell;
 
-                    canvas.drawRect(
-                        left, top,
-                        left + cell, top + cell,
-                        paint
-                    );
+                    rect(canvas, color,
+                        x, y, cell, cell);
                 }
             }
 
-            // NEON PIXELS
+            // PIXEL EYE HIGHLIGHTS
 
-            paint.setColor(0x553D174F);
+            rect(canvas, 0xFF00E5FF,
+                startX + cell * 8,
+                startY + cell * 9,
+                cell * 2, cell);
+
+            rect(canvas, 0xFF00E5FF,
+                startX + cell * 17,
+                startY + cell * 9,
+                cell * 2, cell);
+
+            // SCANLINES
+
+            for (float y = 0; y < h; y += dp(5)) {
+                rect(canvas, 0x09000000,
+                    0, y, w, dp(1));
+            }
+
+            // RANDOM-LOOKING FIXED PIXEL DECORATIONS
+
+            int[] px = {
+                13, 49, 81, 24, 92, 67, 37,
+                7, 56, 73, 18, 88
+            };
+
+            int[] py = {
+                42, 72, 53, 91, 31, 84,
+                62, 22, 95, 45, 77, 16
+            };
+
+            for (int i = 0; i < px.length; i++) {
+                float x = w * px[i] / 100f;
+                float y = h * py[i] / 100f;
+
+                rect(canvas,
+                    i % 2 == 0 ? 0x66FF2E88 : 0x6600E5FF,
+                    x, y, dp(4), dp(4));
+            }
+
+            // BOTTOM NEON CITY LINE
+
+            float bottom = h - dp(85);
+
+            rect(canvas, 0x33FF2E88,
+                0, bottom, w, dp(2));
 
             for (int i = 0; i < 12; i++) {
-                float x = (i * dp(67)) % w;
-                float y = h * 0.75f + (i % 4) * dp(35);
+                float x = i * w / 12f;
+                float buildingHeight = dp(12 + (i * 17) % 35);
 
-                canvas.drawRect(
-                    x, y,
-                    x + dp(5), y + dp(5),
-                    paint
-                );
+                rect(canvas, 0x221C9CBB,
+                    x, bottom - buildingHeight,
+                    dp(12), buildingHeight);
             }
         }
     }
