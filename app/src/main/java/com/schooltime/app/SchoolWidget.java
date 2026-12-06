@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
@@ -36,9 +37,10 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     @Override
-    public void onUpdate(Context context,
-                         AppWidgetManager manager,
-                         int[] ids) {
+    public void onUpdate(
+            Context context,
+            AppWidgetManager manager,
+            int[] ids) {
         updateAll(context);
         scheduleUpdates(context);
     }
@@ -64,6 +66,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private void updateAll(Context context) {
+
         AppWidgetManager manager =
                 AppWidgetManager.getInstance(context);
 
@@ -73,21 +76,21 @@ public class SchoolWidget extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(component);
 
         for (int id : ids) {
+
             RemoteViews views = new RemoteViews(
                     context.getPackageName(),
                     R.layout.school_widget
             );
 
+            applyDesign(context, views);
             fillWidget(context, views);
 
             Intent settingsIntent =
-                    new Intent(context, MainActivity.class);
+                    new Intent(context, WidgetSettingsActivity.class);
 
-            settingsIntent.putExtra("open_settings", true);
             settingsIntent.setFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK |
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
             );
 
             PendingIntent settingsPending =
@@ -107,6 +110,43 @@ public class SchoolWidget extends AppWidgetProvider {
             manager.updateAppWidget(id, views);
         }
     }
+
+    private void applyDesign(Context context, RemoteViews views) {
+
+        SharedPreferences prefs =
+                context.getSharedPreferences(
+                        "widget_design",
+                        Context.MODE_PRIVATE
+                );
+
+        int color = prefs.getInt("color", 0xFF3987FF);
+        int transparency = prefs.getInt("transparency", 90);
+        boolean glow = prefs.getBoolean("glow", true);
+
+        transparency = Math.max(0, Math.min(100, transparency));
+
+        int alpha = (int) (255 * transparency / 100f);
+
+        int panelColor = Color.argb(
+                alpha,
+                17,
+                24,
+                39
+        );
+
+        views.setInt(
+                R.id.widget_panel,
+                "setBackgroundColor",
+                panelColor
+        );
+
+        views.setTextColor(R.id.widget_settings, color);
+
+        views.setFloat(
+    R.id.widget_panel,
+    "setElevation",
+    glow ? 12f : 0f
+);
 
     private void fillWidget(Context context, RemoteViews views) {
 
@@ -132,6 +172,7 @@ public class SchoolWidget extends AppWidgetProvider {
         ArrayList<Lesson> lessons = readLessons(data, day);
 
         if (lessons.isEmpty()) {
+
             views.setTextViewText(
                     R.id.widget_title,
                     "SCHOOL TIME\n\n" +
@@ -146,6 +187,7 @@ public class SchoolWidget extends AppWidgetProvider {
                     "РАСПИСАНИЕ\n\n" +
                     "Импортируй HTML-файл\nчерез приложение"
             );
+
             return;
         }
 
@@ -156,7 +198,9 @@ public class SchoolWidget extends AppWidgetProvider {
         int nextIndex = 0;
 
         if (!weekend) {
+
             for (int i = 0; i < lessons.size(); i++) {
+
                 Lesson lesson = lessons.get(i);
 
                 int start = minutes(lesson.start);
@@ -180,18 +224,19 @@ public class SchoolWidget extends AppWidgetProvider {
         String left;
 
         if (weekend) {
+
             left = "SCHOOL TIME\n\n" +
                     "СЕГОДНЯ ВЫХОДНОЙ\n\n" +
                     "ПОНЕДЕЛЬНИК\n" +
                     lessons.size() + " уроков\n\n" +
                     lessons.get(0).start + " — " +
                     lessons.get(lessons.size() - 1).end;
+
             nextIndex = 0;
 
         } else if (current != null) {
 
-            int remaining =
-                    minutes(current.end) - now;
+            int remaining = minutes(current.end) - now;
 
             left = "SCHOOL TIME\n\n" +
                     "● СЕЙЧАС ИДЁТ " +
@@ -215,6 +260,7 @@ public class SchoolWidget extends AppWidgetProvider {
                     "\n\n" + next.start + " — " + next.end;
 
         } else {
+
             left = "SCHOOL TIME\n\n" +
                     "УРОКИ ЗАКОНЧИЛИСЬ\n\n" +
                     "До завтра!";
@@ -268,12 +314,14 @@ public class SchoolWidget extends AppWidgetProvider {
         }
 
         for (String line : data.split("\n")) {
+
             String[] cells = line.split("\\s*\\|\\s*");
 
             if (cells.length < 5) continue;
             if (!normalizeDay(cells[0]).equals(day)) continue;
 
             try {
+
                 int number = Integer.parseInt(cells[1].trim());
                 String subject = cells[2].trim();
                 String start = cells[3].trim();
@@ -282,9 +330,11 @@ public class SchoolWidget extends AppWidgetProvider {
                 if (!subject.isEmpty() &&
                         validTime(start) &&
                         validTime(end)) {
+
                     result.add(new Lesson(
                             number, subject, start, end));
                 }
+
             } catch (Exception ignored) {
             }
         }
@@ -311,6 +361,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private String normalizeDay(String value) {
+
         String s = value.trim().toLowerCase();
 
         if (s.startsWith("пон")) return "Понедельник";
@@ -331,6 +382,7 @@ public class SchoolWidget extends AppWidgetProvider {
             int m = Integer.parseInt(p[1]);
 
             return h >= 0 && h < 24 && m >= 0 && m < 60;
+
         } catch (Exception e) {
             return false;
         }
@@ -343,6 +395,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private void scheduleUpdates(Context context) {
+
         AlarmManager alarm = (AlarmManager)
                 context.getSystemService(Context.ALARM_SERVICE);
 
@@ -366,6 +419,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private void cancelUpdates(Context context) {
+
         AlarmManager alarm = (AlarmManager)
                 context.getSystemService(Context.ALARM_SERVICE);
 
