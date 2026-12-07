@@ -1,58 +1,72 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"  
-android:id="@+id/widget_panel"  
-android:layout_width="match_parent"  
-android:layout_height="match_parent"  
-android:background="@drawable/widget_panel">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_panel">
 
-<LinearLayout  
-    android:layout_width="match_parent"  
-    android:layout_height="match_parent"  
-    android:orientation="horizontal"  
-    android:padding="8dp"  
-    android:paddingTop="38dp">  
+    <ImageView
+        android:id="@+id/widget_background_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
 
-    <TextView  
-        android:id="@+id/widget_title"  
-        android:layout_width="0dp"  
-        android:layout_height="match_parent"  
-        android:layout_weight="1.15"  
-        android:layout_margin="4dp"  
-        android:padding="14dp"  
-        android:gravity="center_vertical"  
-        android:background="@drawable/widget_card"  
-        android:text="SCHOOL TIME"  
-        android:textColor="#FFFFFF"  
-        android:textSize="14sp"  
-        android:lineSpacingExtra="5dp"  
-        android:maxLines="12" />  
+    <ImageView
+        android:id="@+id/widget_glow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
 
-    <TextView  
-        android:id="@+id/widget_upcoming"  
-        android:layout_width="0dp"  
-        android:layout_height="match_parent"  
-        android:layout_weight="0.85"  
-        android:layout_margin="4dp"  
-        android:padding="13dp"  
-        android:gravity="center_vertical"  
-        android:background="@drawable/widget_card"  
-        android:text="СЛЕДУЮЩИЕ УРОКИ"  
-        android:textColor="#D7DFFF"  
-        android:textSize="13sp"  
-        android:lineSpacingExtra="6dp"  
-        android:maxLines="12" />  
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:paddingTop="38dp">
 
-</LinearLayout>  
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.15"
+            android:layout_margin="4dp"
+            android:padding="14dp"
+            android:gravity="center_vertical"
+            android:background="@drawable/widget_card"
+            android:text="SCHOOL TIME"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:lineSpacingExtra="5dp"
+            android:maxLines="12" />
 
-<TextView  
-    android:id="@+id/widget_settings"  
-    android:layout_width="34dp"  
-    android:layout_height="30dp"  
-    android:layout_gravity="top|end"  
-    android:layout_margin="9dp"  
-    android:gravity="center"  
-    android:text="⚙"  
-    android:textSize="18sp"  
-    android:textColor="#FFFFFF"  
-    android:background="@drawable/widget_card" />
+        <TextView
+            android:id="@+id/widget_upcoming"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.85"
+            android:layout_margin="4dp"
+            android:padding="13dp"
+            android:gravity="center_vertical"
+            android:background="@drawable/widget_card"
+            android:text="СЛЕДУЮЩИЕ УРОКИ"
+            android:textColor="#D7DFFF"
+            android:textSize="13sp"
+            android:lineSpacingExtra="6dp"
+            android:maxLines="12" />
 
-</FrameLayout>  
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_settings"
+        android:layout_width="34dp"
+        android:layout_height="30dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="9dp"
+        android:gravity="center"
+        android:text="⚙"
+        android:textSize="18sp"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/widget_card" />
+
+</FrameLayout>
