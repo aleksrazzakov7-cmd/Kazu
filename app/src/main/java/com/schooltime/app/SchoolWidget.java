@@ -1,43 +1,56 @@
-
 package com.schooltime.app;
 
-import android.appwidget.AppWidgetProvider;
-import android.appwidget.AppWidgetManager;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.ComponentName;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.net.Uri;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 
 public class SchoolWidget extends AppWidgetProvider {
 
-    private static final String ACTION_REFRESH =
+    public static final String ACTION_REFRESH =
             "com.schooltime.app.REFRESH_WIDGET";
 
-    static class Lesson {
+    private static final long UPDATE_INTERVAL = 120000L;
+
+    public static class Lesson {
+        String day;
         int number;
         String subject;
         String start;
         String end;
 
-        Lesson(int n, String s, String st, String en) {
-            number = n;
-            subject = s;
-            start = st;
-            end = en;
+        Lesson(String day, int number, String subject,
+               String start, String end) {
+            this.day = day;
+            this.number = number;
+            this.subject = subject;
+            this.start = start;
+            this.end = end;
         }
     }
 
     @Override
-    public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+    public void onUpdate(Context context,
+                         AppWidgetManager manager,
+                         int[] appWidgetIds) {
         updateAll(context);
         scheduleUpdates(context);
     }
@@ -62,7 +75,7 @@ public class SchoolWidget extends AppWidgetProvider {
         }
     }
 
-    private void updateAll(Context context) {
+    public static void updateAll(Context context) {
         AppWidgetManager manager =
                 AppWidgetManager.getInstance(context);
 
@@ -72,19 +85,37 @@ public class SchoolWidget extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(component);
 
         for (int id : ids) {
-            RemoteViews views = new RemoteViews(
-                    context.getPackageName(),
-                    R.layout.school_widget
-            );
+            RemoteViews views =
+                    new RemoteViews(context.getPackageName(),
+                            R.layout.school_widget);
 
             applyDesign(context, views);
             fillWidget(context, views);
+
+            Intent settingsIntent =
+                    new Intent(context, WidgetSettingsActivity.class);
+
+            PendingIntent settingsPendingIntent =
+                    PendingIntent.getActivity(
+                            context,
+                            1000 + id,
+                            settingsIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT |
+                                    PendingIntent.FLAG_IMMUTABLE
+                    );
+
+            views.setOnClickPendingIntent(
+                    R.id.widget_settings,
+                    settingsPendingIntent
+            );
 
             manager.updateAppWidget(id, views);
         }
     }
 
-    private void applyDesign(Context context, RemoteViews views) {
+    private static void applyDesign(Context context,
+                                    RemoteViews views) {
+
         SharedPreferences prefs =
                 context.getSharedPreferences(
                         "widget_design",
@@ -94,302 +125,421 @@ public class SchoolWidget extends AppWidgetProvider {
         int color = prefs.getInt("color", 0xFF3987FF);
         int transparency = prefs.getInt("transparency", 90);
 
-        transparency = Math.max(0, Math.min(100, transparency));
+        int glowColor = prefs.getInt(
+                "glow_color",
+                0xFF3987FF
+        );
+
+        int glowIntensity = prefs.getInt(
+                "glow_intensity",
+                35
+        );
+
+        transparency = Math.max(0,
+                Math.min(100, transparency));
+
+        glowIntensity = Math.max(0,
+                Math.min(100, glowIntensity));
 
         int alpha = (int) (255 * transparency / 100f);
-
-        int panelColor = Color.argb(
-                alpha,
-                Color.red(color),
-                Color.green(color),
-                Color.blue(color)
-        );
+        int panelColor = (color & 0x00FFFFFF) |
+                (alpha << 24);
 
         views.setInt(
                 R.id.widget_panel,
                 "setBackgroundColor",
                 panelColor
         );
+
+        String backgroundUri =
+                prefs.getString("background_uri", null);
+
+        if (backgroundUri != null &&
+                !backgroundUri.isEmpty()) {
+
+            views.setImageViewUri(
+                    R.id.widget_background_image,
+                    Uri.parse(backgroundUri)
+            );
+
+            views.setViewVisibility(
+                    R.id.widget_background_image,
+                    android.view.View.VISIBLE
+            );
+
+            views.setFloat(
+                    R.id.widget_background_image,
+                    "setAlpha",
+                    transparency / 100f
+            );
+
+        } else {
+            views.setViewVisibility(
+                    R.id.widget_background_image,
+                    android.view.View.GONE
+            );
+        }
+
+        if (glowIntensity > 0) {
+            Bitmap glow = createGlowBitmap(
+                    glowColor,
+                    glowIntensity
+            );
+
+            views.setImageViewBitmap(
+                    R.id.widget_glow,
+                    glow
+            );
+
+            views.setViewVisibility(
+                    R.id.widget_glow,
+                    android.view.View.VISIBLE
+            );
+
+        } else {
+            views.setViewVisibility(
+                    R.id.widget_glow,
+                    android.view.View.GONE
+            );
+        }
     }
 
-    private void fillWidget(Context context, RemoteViews views) {
+    private static Bitmap createGlowBitmap(int color,
+                                          int intensity) {
+
+        int size = 512;
+
+        Bitmap bitmap = Bitmap.createBitmap(
+                size,
+                size,
+                Bitmap.Config.ARGB_8888
+        );
+
+        Canvas canvas = new Canvas(bitmap);
+
+        int alpha = (int) (intensity * 1.8f);
+        alpha = Math.min(180, alpha);
+
+        int centerColor =
+                (alpha << 24) | (color & 0x00FFFFFF);
+
+        int[] colors = new int[] {
+                centerColor,
+                (alpha / 2 << 24) |
+                        (color & 0x00FFFFFF),
+                Color.TRANSPARENT
+        };
+
+        float[] positions = {0f, 0.45f, 1f};
+
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        RadialGradient gradient = new RadialGradient(
+                size * 0.5f,
+                size * 0.5f,
+                size * 0.7f,
+                colors,
+                positions,
+                Shader.TileMode.CLAMP
+        );
+
+        paint.setShader(gradient);
+
+        canvas.drawRect(
+                0,
+                0,
+                size,
+                size,
+                paint
+        );
+
+        return bitmap;
+    }
+
+    private static void fillWidget(Context context,
+                                   RemoteViews views) {
+
         SharedPreferences prefs =
                 context.getSharedPreferences(
                         "design",
                         Context.MODE_PRIVATE
                 );
 
-        String data = prefs.getString("schedule_data", "");
+        String data = prefs.getString(
+                "schedule_data",
+                ""
+        );
 
-        Calendar calendar = Calendar.getInstance();
-        int weekday = calendar.get(Calendar.DAY_OF_WEEK);
+        List<Lesson> lessons = parseLessons(data);
 
-        boolean weekend =
-                weekday == Calendar.SATURDAY ||
-                weekday == Calendar.SUNDAY;
+        String today = getDay(
+                Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+        );
 
-        String day = getDay(weekday);
+        List<Lesson> todayLessons = new ArrayList<>();
 
-        if (weekend) {
-            day = "Понедельник";
+        for (Lesson lesson : lessons) {
+            if (normalizeDay(lesson.day).equals(today)) {
+                todayLessons.add(lesson);
+            }
         }
 
-        ArrayList<Lesson> lessons = readLessons(data, day);
+        Collections.sort(todayLessons,
+                new Comparator<Lesson>() {
+                    @Override
+                    public int compare(Lesson a, Lesson b) {
+                        return a.number - b.number;
+                    }
+                });
 
-        if (lessons.isEmpty()) {
+        if (todayLessons.isEmpty()) {
             views.setTextViewText(
                     R.id.widget_title,
                     "SCHOOL TIME\n\n" +
-                    (weekend
-                            ? "СЕГОДНЯ ВЫХОДНОЙ"
-                            : "РАСПИСАНИЕ НЕ НАЙДЕНО") +
-                    "\n\nНа " + day.toLowerCase() +
-                    " пока нет уроков"
+                            today.toUpperCase() +
+                            "\n\nСегодня занятий нет"
             );
 
             views.setTextViewText(
                     R.id.widget_upcoming,
                     "РАСПИСАНИЕ\n\n" +
-                    "Импортируй HTML-файл\nчерез приложение"
+                            "На этот день уроки не добавлены"
             );
+
             return;
         }
 
-        int now =
-                calendar.get(Calendar.HOUR_OF_DAY) * 60 +
-                calendar.get(Calendar.MINUTE);
+        Calendar now = Calendar.getInstance();
+
+        int currentMinutes =
+                now.get(Calendar.HOUR_OF_DAY) * 60 +
+                now.get(Calendar.MINUTE);
 
         Lesson current = null;
-        int nextIndex = 0;
+        Lesson next = null;
 
-        if (!weekend) {
-            for (int i = 0; i < lessons.size(); i++) {
-                Lesson lesson = lessons.get(i);
+        for (Lesson lesson : todayLessons) {
+            int start = minutes(lesson.start);
+            int end = minutes(lesson.end);
 
-                int start = minutes(lesson.start);
-                int end = minutes(lesson.end);
-
-                if (now >= start && now < end) {
+            if (start >= 0 && end >= 0) {
+                if (currentMinutes >= start &&
+                        currentMinutes < end) {
                     current = lesson;
-                    nextIndex = i + 1;
-                    break;
+                } else if (start > currentMinutes &&
+                        next == null) {
+                    next = lesson;
                 }
-
-                if (now < start) {
-                    nextIndex = i;
-                    break;
-                }
-
-                nextIndex = i + 1;
             }
         }
 
-        String left;
+        StringBuilder left = new StringBuilder();
 
-        if (weekend) {
-            left = "SCHOOL TIME\n\n" +
-                    "СЕГОДНЯ ВЫХОДНОЙ\n\n" +
-                    "ПОНЕДЕЛЬНИК\n" +
-                    lessons.size() + " уроков\n\n" +
-                    lessons.get(0).start + " — " +
-                    lessons.get(lessons.size() - 1).end;
+        left.append("SCHOOL TIME\n");
+        left.append(today.toUpperCase()).append("\n\n");
 
-            nextIndex = 0;
-
-        } else if (current != null) {
-            int remaining = minutes(current.end) - now;
-
-            left = "SCHOOL TIME\n\n" +
-                    "● СЕЙЧАС ИДЁТ " + current.number + " УРОК\n\n" +
-                    current.subject + "\n\n" +
-                    remaining + " МИН ОСТАЛОСЬ\n\n" +
-                    current.start + " — " + current.end;
-
-        } else if (nextIndex < lessons.size()) {
-            Lesson next = lessons.get(nextIndex);
-
-            int remaining = minutes(next.start) - now;
-
-            left = "SCHOOL TIME\n\n" +
-                    (now < minutes(lessons.get(0).start)
-                            ? "ДО НАЧАЛА УРОКОВ"
-                            : "СЕЙЧАС ПЕРЕМЕНА") +
-                    "\n\n" + remaining + " МИН\n\n" +
-                    "СЛЕДУЮЩИЙ УРОК\n" +
-                    next.number + ". " + next.subject +
-                    "\n\n" + next.start + " — " + next.end;
-
+        if (current != null) {
+            left.append("СЕЙЧАС\n");
+            left.append(current.subject).append("\n");
+            left.append(current.start)
+                    .append(" - ")
+                    .append(current.end)
+                    .append("\n\n");
+        } else if (next != null) {
+            left.append("СЛЕДУЮЩИЙ УРОК\n");
+            left.append(next.subject).append("\n");
+            left.append(next.start)
+                    .append(" - ")
+                    .append(next.end)
+                    .append("\n\n");
         } else {
-            left = "SCHOOL TIME\n\n" +
-                    "УРОКИ ЗАКОНЧИЛИСЬ\n\n" +
-                    "До завтра!";
+            left.append("УРОКИ ЗАКОНЧИЛИСЬ\n\n");
         }
+
+        left.append("ВСЕГО УРОКОВ: ")
+                .append(todayLessons.size());
 
         StringBuilder right = new StringBuilder();
 
-        right.append(weekend
-                ? "ПОНЕДЕЛЬНИК"
-                : "СЛЕДУЮЩИЕ УРОКИ");
-
-        right.append("\n\n");
+        right.append("СЛЕДУЮЩИЕ УРОКИ\n\n");
 
         int shown = 0;
 
-        for (int i = nextIndex;
-             i < lessons.size() && shown < 4;
-             i++) {
+        for (Lesson lesson : todayLessons) {
+            int start = minutes(lesson.start);
 
-            Lesson lesson = lessons.get(i);
+            if (start >= currentMinutes) {
+                right.append(lesson.number)
+                        .append(". ")
+                        .append(lesson.subject)
+                        .append("\n")
+                        .append(lesson.start)
+                        .append(" - ")
+                        .append(lesson.end)
+                        .append("\n\n");
 
-            right.append("▢ ")
-                    .append(lesson.number)
-                    .append(". ")
-                    .append(lesson.subject)
-                    .append("\n")
-                    .append("   ")
-                    .append(lesson.start)
-                    .append(" — ")
-                    .append(lesson.end)
-                    .append("\n\n");
+                shown++;
 
-            shown++;
+                if (shown >= 5) {
+                    break;
+                }
+            }
         }
 
         if (shown == 0) {
-            right.append("Больше уроков нет");
+            right.append("На сегодня всё!");
         }
 
-        views.setTextViewText(R.id.widget_title, left);
-        views.setTextViewText(R.id.widget_upcoming, right.toString());
+        views.setTextViewText(
+                R.id.widget_title,
+                left.toString()
+        );
+
+        views.setTextViewText(
+                R.id.widget_upcoming,
+                right.toString()
+        );
     }
 
-    private ArrayList<Lesson> readLessons(String data, String day) {
-        ArrayList<Lesson> result = new ArrayList<>();
+    private static List<Lesson> parseLessons(String data) {
+        List<Lesson> result = new ArrayList<>();
 
-        if (data == null || data.isEmpty()) {
+        if (data == null || data.trim().isEmpty()) {
             return result;
         }
 
-        for (String line : data.split("\n")) {
-            String[] cells = line.split("\\s*\\|\\s*");
+        String[] lines = data.split("\n");
 
-            if (cells.length < 5) continue;
+        for (String line : lines) {
+            String[] parts = line.split("\\|");
 
-            if (!normalizeDay(cells[0]).equals(day)) {
-                continue;
-            }
-
-            try {
-                int number = Integer.parseInt(cells[1].trim());
-                String subject = cells[2].trim();
-                String start = cells[3].trim();
-                String end = cells[4].trim();
-
-                if (!subject.isEmpty() &&
-                        validTime(start) &&
-                        validTime(end)) {
+            if (parts.length >= 5) {
+                try {
+                    int number =
+                            Integer.parseInt(parts[1].trim());
 
                     result.add(new Lesson(
-                            number, subject, start, end
+                            parts[0].trim(),
+                            number,
+                            parts[2].trim(),
+                            parts[3].trim(),
+                            parts[4].trim()
                     ));
+
+                } catch (Exception ignored) {
                 }
-            } catch (Exception ignored) {
             }
         }
-
-        Collections.sort(result, new Comparator<Lesson>() {
-            @Override
-            public int compare(Lesson a, Lesson b) {
-                return a.number - b.number;
-            }
-        });
 
         return result;
     }
 
-    private String getDay(int day) {
+    private static String getDay(int day) {
         switch (day) {
-            case Calendar.MONDAY: return "Понедельник";
-            case Calendar.TUESDAY: return "Вторник";
-            case Calendar.WEDNESDAY: return "Среда";
-            case Calendar.THURSDAY: return "Четверг";
-            case Calendar.FRIDAY: return "Пятница";
-            default: return "Понедельник";
+            case Calendar.MONDAY:
+                return "понедельник";
+            case Calendar.TUESDAY:
+                return "вторник";
+            case Calendar.WEDNESDAY:
+                return "среда";
+            case Calendar.THURSDAY:
+                return "четверг";
+            case Calendar.FRIDAY:
+                return "пятница";
+            case Calendar.SATURDAY:
+                return "суббота";
+            default:
+                return "воскресенье";
         }
     }
 
-    private String normalizeDay(String value) {
-        String s = value.trim().toLowerCase();
+    private static String normalizeDay(String day) {
+        String value = day.toLowerCase().trim();
 
-        if (s.startsWith("пон")) return "Понедельник";
-        if (s.startsWith("вто")) return "Вторник";
-        if (s.startsWith("сре")) return "Среда";
-        if (s.startsWith("чет")) return "Четверг";
-        if (s.startsWith("пят")) return "Пятница";
+        if (value.startsWith("пн") ||
+                value.startsWith("mon")) return "понедельник";
 
-        return "";
+        if (value.startsWith("вт") ||
+                value.startsWith("tue")) return "вторник";
+
+        if (value.startsWith("ср") ||
+                value.startsWith("wed")) return "среда";
+
+        if (value.startsWith("чт") ||
+                value.startsWith("thu")) return "четверг";
+
+        if (value.startsWith("пт") ||
+                value.startsWith("fri")) return "пятница";
+
+        if (value.startsWith("сб") ||
+                value.startsWith("sat")) return "суббота";
+
+        if (value.startsWith("вс") ||
+                value.startsWith("sun")) return "воскресенье";
+
+        return value;
     }
 
-    private boolean validTime(String time) {
+    private static int minutes(String time) {
         try {
-            String[] p = time.split(":");
+            String[] parts = time.trim().split(":");
 
-            if (p.length != 2) return false;
+            return Integer.parseInt(parts[0]) * 60 +
+                    Integer.parseInt(parts[1]);
 
-            int h = Integer.parseInt(p[0]);
-            int m = Integer.parseInt(p[1]);
-
-            return h >= 0 && h < 24 && m >= 0 && m < 60;
         } catch (Exception e) {
-            return false;
+            return -1;
         }
     }
 
-    private int minutes(String time) {
-        String[] p = time.split(":");
+    private static void scheduleUpdates(Context context) {
+        AlarmManager alarm =
+                (AlarmManager) context.getSystemService(
+                        Context.ALARM_SERVICE
+                );
 
-        return Integer.parseInt(p[0]) * 60 +
-                Integer.parseInt(p[1]);
-    }
+        Intent intent =
+                new Intent(context, SchoolWidget.class);
 
-    private void scheduleUpdates(Context context) {
-        AlarmManager alarm = (AlarmManager)
-                context.getSystemService(Context.ALARM_SERVICE);
-
-        Intent intent = new Intent(context, SchoolWidget.class);
         intent.setAction(ACTION_REFRESH);
 
-        PendingIntent pending = PendingIntent.getBroadcast(
-                context,
-                1001,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT |
-                        PendingIntent.FLAG_IMMUTABLE
-        );
+        PendingIntent pending =
+                PendingIntent.getBroadcast(
+                        context,
+                        777,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT |
+                                PendingIntent.FLAG_IMMUTABLE
+                );
 
         alarm.setInexactRepeating(
                 AlarmManager.RTC,
-                System.currentTimeMillis() + 60000,
-                60000,
+                System.currentTimeMillis() + UPDATE_INTERVAL,
+                UPDATE_INTERVAL,
                 pending
         );
     }
 
-    private void cancelUpdates(Context context) {
-        AlarmManager alarm = (AlarmManager)
-                context.getSystemService(Context.ALARM_SERVICE);
+    private static void cancelUpdates(Context context) {
+        AlarmManager alarm =
+                (AlarmManager) context.getSystemService(
+                        Context.ALARM_SERVICE
+                );
 
-        Intent intent = new Intent(context, SchoolWidget.class);
+        Intent intent =
+                new Intent(context, SchoolWidget.class);
+
         intent.setAction(ACTION_REFRESH);
 
-        PendingIntent pending = PendingIntent.getBroadcast(
-                context,
-                1001,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT |
-                        PendingIntent.FLAG_IMMUTABLE
-        );
+        PendingIntent pending =
+                PendingIntent.getBroadcast(
+                        context,
+                        777,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT |
+                                PendingIntent.FLAG_IMMUTABLE
+                );
 
         alarm.cancel(pending);
     }
-}
+                           }
