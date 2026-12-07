@@ -1,603 +1,460 @@
 
 package com.schooltime.app;
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
-import android.content.ComponentName;
-import android.content.Context;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.widget.RemoteViews;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
 
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+public class WidgetSettingsActivity extends Activity {
 
-public class SchoolWidget extends AppWidgetProvider {
+    private static final int PICK_IMAGE = 101;
 
-    public static final String ACTION_REFRESH =
-            "com.schooltime.app.REFRESH_WIDGET";
+    private SharedPreferences prefs;
 
-    private static final long UPDATE_INTERVAL = 120000L;
+    private int selectedColor = 0xFF3987FF;
+    private int glowColor = 0xFF3987FF;
+    private int transparency = 90;
+    private int glowIntensity = 35;
 
-    public static class Lesson {
-        String day;
-        int number;
-        String subject;
-        String start;
-        String end;
+    private int leftColor = 0xCC222D45;
+    private int rightColor = 0xCC222D45;
+    private int leftTransparency = 80;
+    private int rightTransparency = 80;
 
-        Lesson(String day, int number, String subject,
-               String start, String end) {
-            this.day = day;
-            this.number = number;
-            this.subject = subject;
-            this.start = start;
-            this.end = end;
-        }
-    }
+    private String backgroundUri;
 
-    @Override
-    public void onUpdate(Context context,
-                         AppWidgetManager manager,
-                         int[] appWidgetIds) {
-        updateAll(context);
-        scheduleUpdates(context);
-    }
+    private TextView transparencyValue;
+    private TextView glowValue;
+    private TextView leftTransparencyValue;
+    private TextView rightTransparencyValue;
 
-    @Override
-    public void onEnabled(Context context) {
-        scheduleUpdates(context);
-    }
+    private ImageView previewImage;
+    private FrameLayout preview;
+
+    private final int[] colors = {
+        0xFF3987FF, 0xFF9B6BFF, 0xFF00C8E8,
+        0xFF36C98F, 0xFFFF963D, 0xFFFF5364,
+        0xFFFF65B5, 0xFFFFC857, Color.WHITE,
+        Color.BLACK
+    };
 
     @Override
-    public void onDisabled(Context context) {
-        cancelUpdates(context);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        prefs = getSharedPreferences("widget_design", MODE_PRIVATE);
+
+        selectedColor = prefs.getInt("color", 0xFF3987FF);
+        transparency = prefs.getInt("transparency", 90);
+        glowColor = prefs.getInt("glow_color", 0xFF3987FF);
+        glowIntensity = prefs.getInt("glow_intensity", 35);
+        backgroundUri = prefs.getString("background_uri", null);
+
+        leftColor = prefs.getInt("left_card_color", 0xCC222D45);
+        rightColor = prefs.getInt("right_card_color", 0xCC222D45);
+        leftTransparency = prefs.getInt("left_card_transparency", 80);
+        rightTransparency = prefs.getInt("right_card_transparency", 80);
+
+        buildScreen();
     }
 
-    @Override
-    public void onReceive(Context context, Intent intent) {
-        super.onReceive(context, intent);
+    private void buildScreen() {
 
-        if (intent != null &&
-                ACTION_REFRESH.equals(intent.getAction())) {
-            updateAll(context);
-        }
-    }
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        scroll.setBackgroundColor(0xFF050505);
 
-    public static void updateAll(Context context) {
-        AppWidgetManager manager =
-                AppWidgetManager.getInstance(context);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(20), dp(18), dp(35));
+        root.setClipToPadding(false);
 
-        ComponentName component =
-                new ComponentName(context, SchoolWidget.class);
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT
+        ));
 
-        int[] ids = manager.getAppWidgetIds(component);
+        TextView title = text("НАСТРОЙКА ВИДЖЕТА", 23, Color.WHITE);
+        title.setTypeface(null, 1);
+        root.addView(title);
 
-        for (int id : ids) {
-            RemoteViews views =
-                    new RemoteViews(context.getPackageName(),
-                            R.layout.school_widget);
-
-            applyDesign(context, views);
-            fillWidget(context, views);
-
-            Intent settingsIntent =
-                    new Intent(context, WidgetSettingsActivity.class);
-
-            PendingIntent settingsPendingIntent =
-                    PendingIntent.getActivity(
-                            context,
-                            1000 + id,
-                            settingsIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT |
-                                    PendingIntent.FLAG_IMMUTABLE
-                    );
-
-            views.setOnClickPendingIntent(
-                    R.id.widget_settings,
-                    settingsPendingIntent
-            );
-
-            manager.updateAppWidget(id, views);
-        }
-    }
-
-    private static void applyDesign(Context context,
-                                    RemoteViews views) {
-
-        SharedPreferences prefs =
-                context.getSharedPreferences(
-                        "widget_design",
-                        Context.MODE_PRIVATE
-                );
-
-        int color = prefs.getInt("color", 0xFF3987FF);
-        int transparency = prefs.getInt("transparency", 90);
-        int glowColor = prefs.getInt("glow_color", 0xFF3987FF);
-        int glowIntensity = prefs.getInt("glow_intensity", 35);
-
-        int leftColor =
-                prefs.getInt("left_card_color", 0xCC222D45);
-
-        int rightColor =
-                prefs.getInt("right_card_color", 0xCC222D45);
-
-        int leftTransparency =
-                prefs.getInt("left_card_transparency", 80);
-
-        int rightTransparency =
-                prefs.getInt("right_card_transparency", 80);
-
-        transparency = clamp(transparency, 0, 100);
-        glowIntensity = clamp(glowIntensity, 0, 100);
-        leftTransparency = clamp(leftTransparency, 0, 100);
-        rightTransparency = clamp(rightTransparency, 0, 100);
-
-        int alpha = (int) (255 * transparency / 100f);
-        int panelColor = (color & 0x00FFFFFF) | (alpha << 24);
-
-        views.setInt(
-                R.id.widget_panel,
-                "setBackgroundColor",
-                panelColor
+        TextView subtitle = text(
+                "Настрой внешний вид SCHOOL TIME",
+                13, 0xFF999999
         );
+        subtitle.setPadding(0, dp(6), 0, dp(18));
+        root.addView(subtitle);
 
-        // Индивидуальный цвет двух овалов
+        preview = new FrameLayout(this);
+        preview.setBackground(rounded(0xFF151515, 22));
 
-        views.setInt(
-                R.id.widget_title,
-                "setBackgroundColor",
-                withTransparency(leftColor, leftTransparency)
+        LinearLayout.LayoutParams previewParams =
+                new LinearLayout.LayoutParams(-1, dp(150));
+        previewParams.bottomMargin = dp(20);
+        root.addView(preview, previewParams);
+
+        previewImage = new ImageView(this);
+        previewImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+        preview.addView(previewImage,
+                new FrameLayout.LayoutParams(-1, -1));
+
+        TextView previewText = text(
+                "SCHOOL TIME\n\nТВОЁ РАСПИСАНИЕ",
+                16, Color.WHITE
         );
+        previewText.setGravity(Gravity.CENTER);
+        previewText.setTypeface(null, 1);
 
-        views.setInt(
-                R.id.widget_upcoming,
-                "setBackgroundColor",
-                withTransparency(rightColor, rightTransparency)
+        preview.addView(previewText,
+                new FrameLayout.LayoutParams(-1, -1));
+
+        updatePreview();
+
+        addSection(root, "ФОНОВОЕ ИЗОБРАЖЕНИЕ");
+
+        Button chooseImage = button("ВЫБРАТЬ ИЗ ГАЛЕРЕИ");
+        root.addView(chooseImage);
+
+        chooseImage.setOnClickListener(v -> openImagePicker());
+
+        Button removeImage = button("УБРАТЬ ИЗОБРАЖЕНИЕ");
+
+        LinearLayout.LayoutParams removeParams =
+                new LinearLayout.LayoutParams(-1, dp(48));
+        removeParams.topMargin = dp(8);
+
+        root.addView(removeImage, removeParams);
+
+        removeImage.setOnClickListener(v -> {
+            backgroundUri = null;
+            updatePreview();
+        });
+
+        addSection(root, "ЦВЕТ ВИДЖЕТА");
+        addColorGrid(root, 0);
+
+        addSection(root, "ПРОЗРАЧНОСТЬ ФОНА");
+
+        transparencyValue = text(
+                transparency + "%",
+                14, Color.WHITE
         );
+        root.addView(transparencyValue);
 
-        String backgroundUri =
-                prefs.getString("background_uri", null);
+        addSlider(root, transparency, 100, progress -> {
+            transparency = progress;
+            transparencyValue.setText(progress + "%");
+            updatePreview();
+        });
 
-        if (backgroundUri != null && !backgroundUri.isEmpty()) {
-            try {
-                BitmapFactory.Options options =
-                        new BitmapFactory.Options();
+        addSection(root, "ЦВЕТ СВЕЧЕНИЯ");
+        addColorGrid(root, 1);
 
-                options.inSampleSize = 2;
+        addSection(root, "СИЛА СВЕЧЕНИЯ");
 
-                InputStream stream =
-                        context.getContentResolver().openInputStream(
-                                Uri.parse(backgroundUri)
-                        );
+        glowValue = text(
+                glowIntensity + "%",
+                14, Color.WHITE
+        );
+        root.addView(glowValue);
 
-                if (stream != null) {
-                    Bitmap bitmap =
-                            BitmapFactory.decodeStream(
-                                    stream,
-                                    null,
-                                    options
-                            );
+        addSlider(root, glowIntensity, 100, progress -> {
+            glowIntensity = progress;
+            glowValue.setText(progress + "%");
+            updatePreview();
+        });
 
-                    stream.close();
+        addSection(root, "ЛЕВЫЙ ОВАЛ · ТЕКУЩИЙ УРОК");
 
-                    if (bitmap != null) {
-                        views.setImageViewBitmap(
-                                R.id.widget_background_image,
-                                bitmap
-                        );
+        addColorGrid(root, 2);
 
-                        views.setViewVisibility(
-                                R.id.widget_background_image,
-                                android.view.View.VISIBLE
-                        );
+        leftTransparencyValue = text(
+                leftTransparency + "%",
+                14, Color.WHITE
+        );
+        root.addView(leftTransparencyValue);
 
-                        views.setFloat(
-                                R.id.widget_background_image,
-                                "setAlpha",
-                                transparency / 100f
-                        );
-                    } else {
-                        views.setViewVisibility(
-                                R.id.widget_background_image,
-                                android.view.View.GONE
-                        );
+        addSlider(root, leftTransparency, 100, progress -> {
+            leftTransparency = progress;
+            leftTransparencyValue.setText(progress + "%");
+        });
+
+        addSection(root, "ПРАВЫЙ ОВАЛ · СЛЕДУЮЩИЕ УРОКИ");
+
+        addColorGrid(root, 3);
+
+        rightTransparencyValue = text(
+                rightTransparency + "%",
+                14, Color.WHITE
+        );
+        root.addView(rightTransparencyValue);
+
+        addSlider(root, rightTransparency, 100, progress -> {
+            rightTransparency = progress;
+            rightTransparencyValue.setText(progress + "%");
+        });
+
+        Button save = button("СОХРАНИТЬ ИЗМЕНЕНИЯ");
+
+        LinearLayout.LayoutParams saveParams =
+                new LinearLayout.LayoutParams(-1, dp(55));
+        saveParams.topMargin = dp(25);
+        saveParams.bottomMargin = dp(20);
+
+        root.addView(save, saveParams);
+
+        save.setOnClickListener(v -> saveSettings());
+
+        setContentView(scroll);
+    }
+
+    private interface SliderChange {
+        void onChange(int progress);
+    }
+
+    private void addSlider(
+            LinearLayout root,
+            int value,
+            int max,
+            SliderChange callback
+    ) {
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(max);
+        bar.setProgress(value);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, dp(45));
+
+        params.topMargin = dp(4);
+        params.bottomMargin = dp(4);
+
+        root.addView(bar, params);
+
+        bar.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+
+                    @Override
+                    public void onProgressChanged(
+                            SeekBar seekBar,
+                            int progress,
+                            boolean fromUser
+                    ) {
+                        callback.onChange(progress);
                     }
-                } else {
-                    views.setViewVisibility(
-                            R.id.widget_background_image,
-                            android.view.View.GONE
-                    );
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {}
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {}
                 }
+        );
+    }
+
+    // 0 — фон
+    // 1 — свечение
+    // 2 — левый овал
+    // 3 — правый овал
+
+    private void addColorGrid(LinearLayout root, int target) {
+
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.HORIZONTAL);
+        grid.setGravity(Gravity.CENTER_VERTICAL);
+        grid.setPadding(0, dp(8), 0, dp(8));
+
+        root.addView(grid);
+
+        for (int color : colors) {
+
+            View colorButton = new View(this);
+
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.OVAL);
+            shape.setColor(color);
+            shape.setStroke(dp(2), Color.WHITE);
+
+            colorButton.setBackground(shape);
+
+            LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(0, dp(34), 1);
+
+            params.setMargins(dp(3), dp(3), dp(3), dp(3));
+
+            grid.addView(colorButton, params);
+
+            colorButton.setOnClickListener(v -> {
+
+                if (target == 0) {
+                    selectedColor = color;
+                } else if (target == 1) {
+                    glowColor = color;
+                } else if (target == 2) {
+                    leftColor = color;
+                } else {
+                    rightColor = color;
+                }
+
+                updatePreview();
+            });
+        }
+    }
+
+    private void openImagePicker() {
+
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("image/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+
+        intent.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        );
+
+        startActivityForResult(intent, PICK_IMAGE);
+    }
+
+    @Override
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            Intent data
+    ) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_IMAGE &&
+                resultCode == RESULT_OK &&
+                data != null &&
+                data.getData() != null) {
+
+            Uri uri = data.getData();
+
+            try {
+                getContentResolver().takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+            } catch (Exception ignored) {}
+
+            backgroundUri = uri.toString();
+            updatePreview();
+        }
+    }
+
+    private void updatePreview() {
+
+        if (preview == null) return;
+
+        preview.setBackground(rounded(selectedColor, 22));
+
+        if (backgroundUri != null) {
+
+            try {
+                previewImage.setImageURI(Uri.parse(backgroundUri));
+                previewImage.setVisibility(View.VISIBLE);
+                previewImage.setAlpha(transparency / 100f);
 
             } catch (Exception e) {
-                views.setViewVisibility(
-                        R.id.widget_background_image,
-                        android.view.View.GONE
-                );
+                previewImage.setImageDrawable(null);
             }
-        } else {
-            views.setViewVisibility(
-                    R.id.widget_background_image,
-                    android.view.View.GONE
-            );
-        }
-
-        if (glowIntensity > 0) {
-            Bitmap glow = createGlowBitmap(
-                    glowColor,
-                    glowIntensity
-            );
-
-            views.setImageViewBitmap(
-                    R.id.widget_glow,
-                    glow
-            );
-
-            views.setViewVisibility(
-                    R.id.widget_glow,
-                    android.view.View.VISIBLE
-            );
 
         } else {
-            views.setViewVisibility(
-                    R.id.widget_glow,
-                    android.view.View.GONE
-            );
+
+            previewImage.setImageDrawable(null);
+            previewImage.setVisibility(View.GONE);
         }
+
+        int alpha = (int) (glowIntensity * 1.8f);
+
+        preview.setForeground(rounded(
+                (glowColor & 0x00FFFFFF) | (alpha << 24),
+                22
+        ));
     }
 
-    private static int withTransparency(int color, int transparency) {
-        int alpha = (int) (255 * transparency / 100f);
-        return (color & 0x00FFFFFF) | (alpha << 24);
+    private void saveSettings() {
+
+        prefs.edit()
+                .putInt("color", selectedColor)
+                .putInt("transparency", transparency)
+                .putInt("glow_color", glowColor)
+                .putInt("glow_intensity", glowIntensity)
+                .putString("background_uri", backgroundUri)
+                .putInt("left_card_color", leftColor)
+                .putInt("right_card_color", rightColor)
+                .putInt("left_card_transparency", leftTransparency)
+                .putInt("right_card_transparency", rightTransparency)
+                .apply();
+
+        SchoolWidget.updateAll(this);
+
+        finish();
     }
 
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
+    private void addSection(LinearLayout root, String name) {
+
+        TextView section = text(name, 13, 0xFFAAAAAA);
+        section.setTypeface(null, 1);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, -2);
+
+        params.topMargin = dp(20);
+        params.bottomMargin = dp(5);
+
+        root.addView(section, params);
     }
 
-    private static Bitmap createGlowBitmap(int color,
-                                           int intensity) {
+    private TextView text(String value, int size, int color) {
 
-        int size = 512;
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
 
-        Bitmap bitmap = Bitmap.createBitmap(
-                size,
-                size,
-                Bitmap.Config.ARGB_8888
-        );
-
-        Canvas canvas = new Canvas(bitmap);
-
-        int alpha = Math.min(180, intensity * 2);
-
-        int centerColor =
-                (alpha << 24) | (color & 0x00FFFFFF);
-
-        int[] colors = new int[]{
-                centerColor,
-                ((alpha / 2) << 24) |
-                        (color & 0x00FFFFFF),
-                Color.TRANSPARENT
-        };
-
-        float[] positions = {0f, 0.45f, 1f};
-
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        RadialGradient gradient = new RadialGradient(
-                size * 0.5f,
-                size * 0.5f,
-                size * 0.7f,
-                colors,
-                positions,
-                Shader.TileMode.CLAMP
-        );
-
-        paint.setShader(gradient);
-        canvas.drawRect(0, 0, size, size, paint);
-
-        return bitmap;
+        return view;
     }
 
-    private static void fillWidget(Context context,
-                                   RemoteViews views) {
+    private Button button(String value) {
 
-        SharedPreferences prefs =
-                context.getSharedPreferences(
-                        "design",
-                        Context.MODE_PRIVATE
-                );
+        Button button = new Button(this);
+        button.setText(value);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(12);
+        button.setAllCaps(false);
+        button.setBackground(rounded(0xFF202020, 16));
 
-        String data = prefs.getString("schedule_data", "");
-
-        List<Lesson> lessons = parseLessons(data);
-
-        String today = getDay(
-                Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
-        );
-
-        List<Lesson> todayLessons = new ArrayList<>();
-
-        for (Lesson lesson : lessons) {
-            if (normalizeDay(lesson.day).equals(today)) {
-                todayLessons.add(lesson);
-            }
-        }
-
-        Collections.sort(todayLessons,
-                new Comparator<Lesson>() {
-                    @Override
-                    public int compare(Lesson a, Lesson b) {
-                        return a.number - b.number;
-                    }
-                });
-
-        if (todayLessons.isEmpty()) {
-            views.setTextViewText(
-                    R.id.widget_title,
-                    "SCHOOL TIME\n\n" +
-                            today.toUpperCase() +
-                            "\n\nСегодня занятий нет"
-            );
-
-            views.setTextViewText(
-                    R.id.widget_upcoming,
-                    "РАСПИСАНИЕ\n\n" +
-                            "На этот день уроки не добавлены"
-            );
-
-            return;
-        }
-
-        Calendar now = Calendar.getInstance();
-
-        int currentMinutes =
-                now.get(Calendar.HOUR_OF_DAY) * 60 +
-                        now.get(Calendar.MINUTE);
-
-        Lesson current = null;
-        Lesson next = null;
-
-        for (Lesson lesson : todayLessons) {
-            int start = minutes(lesson.start);
-            int end = minutes(lesson.end);
-
-            if (start >= 0 && end >= 0) {
-                if (currentMinutes >= start &&
-                        currentMinutes < end) {
-                    current = lesson;
-                } else if (start > currentMinutes &&
-                        next == null) {
-                    next = lesson;
-                }
-            }
-        }
-
-        StringBuilder left = new StringBuilder();
-
-        left.append("SCHOOL TIME\n");
-        left.append(today.toUpperCase()).append("\n\n");
-
-        if (current != null) {
-            left.append("СЕЙЧАС\n");
-            left.append(current.subject).append("\n");
-            left.append(current.start)
-                    .append(" - ")
-                    .append(current.end)
-                    .append("\n\n");
-
-        } else if (next != null) {
-            left.append("СЛЕДУЮЩИЙ УРОК\n");
-            left.append(next.subject).append("\n");
-            left.append(next.start)
-                    .append(" - ")
-                    .append(next.end)
-                    .append("\n\n");
-
-        } else {
-            left.append("УРОКИ ЗАКОНЧИЛИСЬ\n\n");
-        }
-
-        left.append("ВСЕГО УРОКОВ: ")
-                .append(todayLessons.size());
-
-        StringBuilder right = new StringBuilder();
-
-        right.append("СЛЕДУЮЩИЕ УРОКИ\n\n");
-
-        int shown = 0;
-
-        for (Lesson lesson : todayLessons) {
-            int start = minutes(lesson.start);
-
-            if (start >= currentMinutes) {
-                right.append(lesson.number)
-                        .append(". ")
-                        .append(lesson.subject)
-                        .append("\n")
-                        .append(lesson.start)
-                        .append(" - ")
-                        .append(lesson.end)
-                        .append("\n\n");
-
-                shown++;
-
-                if (shown >= 5) {
-                    break;
-                }
-            }
-        }
-
-        if (shown == 0) {
-            right.append("На сегодня всё!");
-        }
-
-        views.setTextViewText(
-                R.id.widget_title,
-                left.toString()
-        );
-
-        views.setTextViewText(
-                R.id.widget_upcoming,
-                right.toString()
-        );
+        return button;
     }
 
-    private static List<Lesson> parseLessons(String data) {
-        List<Lesson> result = new ArrayList<>();
+    private GradientDrawable rounded(int color, int radius) {
 
-        if (data == null || data.trim().isEmpty()) {
-            return result;
-        }
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
 
-        String[] lines = data.split("\n");
-
-        for (String line : lines) {
-            String[] parts = line.split("\\|");
-
-            if (parts.length >= 5) {
-                try {
-                    int number =
-                            Integer.parseInt(parts[1].trim());
-
-                    result.add(new Lesson(
-                            parts[0].trim(),
-                            number,
-                            parts[2].trim(),
-                            parts[3].trim(),
-                            parts[4].trim()
-                    ));
-
-                } catch (Exception ignored) {
-                }
-            }
-        }
-
-        return result;
+        return drawable;
     }
 
-    private static String getDay(int day) {
-        switch (day) {
-            case Calendar.MONDAY:
-                return "понедельник";
-            case Calendar.TUESDAY:
-                return "вторник";
-            case Calendar.WEDNESDAY:
-                return "среда";
-            case Calendar.THURSDAY:
-                return "четверг";
-            case Calendar.FRIDAY:
-                return "пятница";
-            case Calendar.SATURDAY:
-                return "суббота";
-            default:
-                return "воскресенье";
-        }
-    }
+    private int dp(int value) {
 
-    private static String normalizeDay(String day) {
-        String value = day.toLowerCase().trim();
-
-        if (value.startsWith("пн") ||
-                value.startsWith("mon")) return "понедельник";
-
-        if (value.startsWith("вт") ||
-                value.startsWith("tue")) return "вторник";
-
-        if (value.startsWith("ср") ||
-                value.startsWith("wed")) return "среда";
-
-        if (value.startsWith("чт") ||
-                value.startsWith("thu")) return "четверг";
-
-        if (value.startsWith("пт") ||
-                value.startsWith("fri")) return "пятница";
-
-        if (value.startsWith("сб") ||
-                value.startsWith("sat")) return "суббота";
-
-        if (value.startsWith("вс") ||
-                value.startsWith("sun")) return "воскресенье";
-
-        return value;
-    }
-
-    private static int minutes(String time) {
-        try {
-            String[] parts = time.trim().split(":");
-
-            return Integer.parseInt(parts[0]) * 60 +
-                    Integer.parseInt(parts[1]);
-
-        } catch (Exception e) {
-            return -1;
-        }
-    }
-
-    private static void scheduleUpdates(Context context) {
-        AlarmManager alarm =
-                (AlarmManager) context.getSystemService(
-                        Context.ALARM_SERVICE
-                );
-
-        Intent intent =
-                new Intent(context, SchoolWidget.class);
-
-        intent.setAction(ACTION_REFRESH);
-
-        PendingIntent pending =
-                PendingIntent.getBroadcast(
-                        context,
-                        777,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT |
-                                PendingIntent.FLAG_IMMUTABLE
-                );
-
-        alarm.setInexactRepeating(
-                AlarmManager.RTC,
-                System.currentTimeMillis() + UPDATE_INTERVAL,
-                UPDATE_INTERVAL,
-                pending
-        );
-    }
-
-    private static void cancelUpdates(Context context) {
-        AlarmManager alarm =
-                (AlarmManager) context.getSystemService(
-                        Context.ALARM_SERVICE
-                );
-
-        Intent intent =
-                new Intent(context, SchoolWidget.class);
-
-        intent.setAction(ACTION_REFRESH);
-
-        PendingIntent pending =
-                PendingIntent.getBroadcast(
-                        context,
-                        777,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT |
-                                PendingIntent.FLAG_IMMUTABLE
-                );
-
-        alarm.cancel(pending);
+        return (int) (value * getResources()
+                .getDisplayMetrics().density);
     }
 }
