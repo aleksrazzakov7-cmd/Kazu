@@ -16,6 +16,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
@@ -130,8 +131,22 @@ public class SchoolWidget extends AppWidgetProvider {
         int glowColor = prefs.getInt("glow_color", 0xFF3987FF);
         int glowIntensity = prefs.getInt("glow_intensity", 35);
 
-        transparency = Math.max(0, Math.min(100, transparency));
-        glowIntensity = Math.max(0, Math.min(100, glowIntensity));
+        int leftColor =
+                prefs.getInt("left_card_color", 0xCC222D45);
+
+        int rightColor =
+                prefs.getInt("right_card_color", 0xCC222D45);
+
+        int leftTransparency =
+                prefs.getInt("left_card_transparency", 80);
+
+        int rightTransparency =
+                prefs.getInt("right_card_transparency", 80);
+
+        transparency = clamp(transparency, 0, 100);
+        glowIntensity = clamp(glowIntensity, 0, 100);
+        leftTransparency = clamp(leftTransparency, 0, 100);
+        rightTransparency = clamp(rightTransparency, 0, 100);
 
         int alpha = (int) (255 * transparency / 100f);
         int panelColor = (color & 0x00FFFFFF) | (alpha << 24);
@@ -140,6 +155,20 @@ public class SchoolWidget extends AppWidgetProvider {
                 R.id.widget_panel,
                 "setBackgroundColor",
                 panelColor
+        );
+
+        // Индивидуальный цвет двух овалов
+
+        views.setInt(
+                R.id.widget_title,
+                "setBackgroundColor",
+                withTransparency(leftColor, leftTransparency)
+        );
+
+        views.setInt(
+                R.id.widget_upcoming,
+                "setBackgroundColor",
+                withTransparency(rightColor, rightTransparency)
         );
 
         String backgroundUri =
@@ -202,7 +231,6 @@ public class SchoolWidget extends AppWidgetProvider {
                         android.view.View.GONE
                 );
             }
-
         } else {
             views.setViewVisibility(
                     R.id.widget_background_image,
@@ -232,6 +260,15 @@ public class SchoolWidget extends AppWidgetProvider {
                     android.view.View.GONE
             );
         }
+    }
+
+    private static int withTransparency(int color, int transparency) {
+        int alpha = (int) (255 * transparency / 100f);
+        return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private static Bitmap createGlowBitmap(int color,
@@ -273,7 +310,6 @@ public class SchoolWidget extends AppWidgetProvider {
         );
 
         paint.setShader(gradient);
-
         canvas.drawRect(0, 0, size, size, paint);
 
         return bitmap;
@@ -333,7 +369,7 @@ public class SchoolWidget extends AppWidgetProvider {
 
         int currentMinutes =
                 now.get(Calendar.HOUR_OF_DAY) * 60 +
-                now.get(Calendar.MINUTE);
+                        now.get(Calendar.MINUTE);
 
         Lesson current = null;
         Lesson next = null;
