@@ -1,3 +1,4 @@
+
 package com.schooltime.app;
 
 import android.app.AlarmManager;
@@ -9,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -17,6 +19,7 @@ import android.graphics.Shader;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -124,26 +127,14 @@ public class SchoolWidget extends AppWidgetProvider {
 
         int color = prefs.getInt("color", 0xFF3987FF);
         int transparency = prefs.getInt("transparency", 90);
+        int glowColor = prefs.getInt("glow_color", 0xFF3987FF);
+        int glowIntensity = prefs.getInt("glow_intensity", 35);
 
-        int glowColor = prefs.getInt(
-                "glow_color",
-                0xFF3987FF
-        );
-
-        int glowIntensity = prefs.getInt(
-                "glow_intensity",
-                35
-        );
-
-        transparency = Math.max(0,
-                Math.min(100, transparency));
-
-        glowIntensity = Math.max(0,
-                Math.min(100, glowIntensity));
+        transparency = Math.max(0, Math.min(100, transparency));
+        glowIntensity = Math.max(0, Math.min(100, glowIntensity));
 
         int alpha = (int) (255 * transparency / 100f);
-        int panelColor = (color & 0x00FFFFFF) |
-                (alpha << 24);
+        int panelColor = (color & 0x00FFFFFF) | (alpha << 24);
 
         views.setInt(
                 R.id.widget_panel,
@@ -154,24 +145,63 @@ public class SchoolWidget extends AppWidgetProvider {
         String backgroundUri =
                 prefs.getString("background_uri", null);
 
-        if (backgroundUri != null &&
-                !backgroundUri.isEmpty()) {
+        if (backgroundUri != null && !backgroundUri.isEmpty()) {
+            try {
+                BitmapFactory.Options options =
+                        new BitmapFactory.Options();
 
-            views.setImageViewUri(
-                    R.id.widget_background_image,
-                    Uri.parse(backgroundUri)
-            );
+                options.inSampleSize = 2;
 
-            views.setViewVisibility(
-                    R.id.widget_background_image,
-                    android.view.View.VISIBLE
-            );
+                InputStream stream =
+                        context.getContentResolver().openInputStream(
+                                Uri.parse(backgroundUri)
+                        );
 
-            views.setFloat(
-                    R.id.widget_background_image,
-                    "setAlpha",
-                    transparency / 100f
-            );
+                if (stream != null) {
+                    Bitmap bitmap =
+                            BitmapFactory.decodeStream(
+                                    stream,
+                                    null,
+                                    options
+                            );
+
+                    stream.close();
+
+                    if (bitmap != null) {
+                        views.setImageViewBitmap(
+                                R.id.widget_background_image,
+                                bitmap
+                        );
+
+                        views.setViewVisibility(
+                                R.id.widget_background_image,
+                                android.view.View.VISIBLE
+                        );
+
+                        views.setFloat(
+                                R.id.widget_background_image,
+                                "setAlpha",
+                                transparency / 100f
+                        );
+                    } else {
+                        views.setViewVisibility(
+                                R.id.widget_background_image,
+                                android.view.View.GONE
+                        );
+                    }
+                } else {
+                    views.setViewVisibility(
+                            R.id.widget_background_image,
+                            android.view.View.GONE
+                    );
+                }
+
+            } catch (Exception e) {
+                views.setViewVisibility(
+                        R.id.widget_background_image,
+                        android.view.View.GONE
+                );
+            }
 
         } else {
             views.setViewVisibility(
@@ -205,7 +235,7 @@ public class SchoolWidget extends AppWidgetProvider {
     }
 
     private static Bitmap createGlowBitmap(int color,
-                                          int intensity) {
+                                           int intensity) {
 
         int size = 512;
 
@@ -217,15 +247,14 @@ public class SchoolWidget extends AppWidgetProvider {
 
         Canvas canvas = new Canvas(bitmap);
 
-        int alpha = (int) (intensity * 1.8f);
-        alpha = Math.min(180, alpha);
+        int alpha = Math.min(180, intensity * 2);
 
         int centerColor =
                 (alpha << 24) | (color & 0x00FFFFFF);
 
-        int[] colors = new int[] {
+        int[] colors = new int[]{
                 centerColor,
-                (alpha / 2 << 24) |
+                ((alpha / 2) << 24) |
                         (color & 0x00FFFFFF),
                 Color.TRANSPARENT
         };
@@ -245,13 +274,7 @@ public class SchoolWidget extends AppWidgetProvider {
 
         paint.setShader(gradient);
 
-        canvas.drawRect(
-                0,
-                0,
-                size,
-                size,
-                paint
-        );
+        canvas.drawRect(0, 0, size, size, paint);
 
         return bitmap;
     }
@@ -265,10 +288,7 @@ public class SchoolWidget extends AppWidgetProvider {
                         Context.MODE_PRIVATE
                 );
 
-        String data = prefs.getString(
-                "schedule_data",
-                ""
-        );
+        String data = prefs.getString("schedule_data", "");
 
         List<Lesson> lessons = parseLessons(data);
 
@@ -345,6 +365,7 @@ public class SchoolWidget extends AppWidgetProvider {
                     .append(" - ")
                     .append(current.end)
                     .append("\n\n");
+
         } else if (next != null) {
             left.append("СЛЕДУЮЩИЙ УРОК\n");
             left.append(next.subject).append("\n");
@@ -352,6 +373,7 @@ public class SchoolWidget extends AppWidgetProvider {
                     .append(" - ")
                     .append(next.end)
                     .append("\n\n");
+
         } else {
             left.append("УРОКИ ЗАКОНЧИЛИСЬ\n\n");
         }
@@ -542,4 +564,4 @@ public class SchoolWidget extends AppWidgetProvider {
 
         alarm.cancel(pending);
     }
-                           }
+}
