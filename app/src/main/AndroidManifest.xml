@@ -2,7 +2,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="SCHOOL TIME"
+        android:icon="@mipmap/avatar"
+        android:roundIcon="@mipmap/avatar"
+        android:label="Kazu"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
