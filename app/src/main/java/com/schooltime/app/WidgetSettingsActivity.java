@@ -1,62 +1,54 @@
-
 package com.schooltime.app;
 
 import android.app.Activity;
-import android.appwidget.AppWidgetManager;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-
 public class WidgetSettingsActivity extends Activity {
 
-    int selectedColor = 0xFF3987FF;
-    int transparency = 90;
+    private static final int PICK_IMAGE = 101;
 
-    SharedPreferences prefs;
+    private SharedPreferences prefs;
 
-    LinearLayout root;
-    TextView preview;
-    TextView transparencyLabel;
+    private int selectedColor = 0xFF3987FF;
+    private int glowColor = 0xFF3987FF;
 
-    ArrayList<Button> colorButtons = new ArrayList<>();
+    private int transparency = 90;
+    private int glowIntensity = 35;
 
-    int[] colors = {
-        0xFF3987FF,
-        0xFF9B6BFF,
-        0xFF00C8E8,
-        0xFF36C98F,
-        0xFFFF963D,
-        0xFFFF5364,
-        0xFFFF65B5,
-        0xFFFFC857,
-        0xFFFFFFFF,
-        0xFF111111
+    private String backgroundUri = null;
+
+    private TextView transparencyValue;
+    private TextView glowValue;
+
+    private ImageView previewImage;
+    private FrameLayout preview;
+
+    private final int[] colors = {
+            0xFF3987FF,
+            0xFF9B6BFF,
+            0xFF00C8E8,
+            0xFF36C98F,
+            0xFFFF963D,
+            0xFFFF5364,
+            0xFFFF65B5,
+            0xFFFFC857,
+            Color.WHITE,
+            Color.BLACK
     };
-
-    String[] names = {
-        "СИНИЙ", "ФИОЛЕТОВЫЙ",
-        "ГОЛУБОЙ", "ЗЕЛЁНЫЙ",
-        "ОРАНЖЕВЫЙ", "КРАСНЫЙ",
-        "РОЗОВЫЙ", "ЗОЛОТОЙ",
-        "БЕЛЫЙ", "ЧЁРНЫЙ"
-    };
-
-    int dp(float value) {
-        return (int) (value *
-                getResources().getDisplayMetrics().density);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,197 +60,175 @@ public class WidgetSettingsActivity extends Activity {
         );
 
         selectedColor = prefs.getInt(
-                "color", 0xFF3987FF
+                "color",
+                0xFF3987FF
         );
 
         transparency = prefs.getInt(
-                "transparency", 90
+                "transparency",
+                90
         );
 
-        getWindow().setStatusBarColor(0xFF0B1020);
-        getWindow().setNavigationBarColor(0xFF0B1020);
+        glowColor = prefs.getInt(
+                "glow_color",
+                0xFF3987FF
+        );
+
+        glowIntensity = prefs.getInt(
+                "glow_intensity",
+                35
+        );
+
+        backgroundUri = prefs.getString(
+                "background_uri",
+                null
+        );
 
         buildScreen();
     }
 
-    GradientDrawable shape(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
-    }
-
-    TextView makeText(String value, int size) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(Color.WHITE);
-        return t;
-    }
-
-    void space(int height) {
-        TextView v = new TextView(this);
-
-        root.addView(v,
-                new LinearLayout.LayoutParams(
-                        1, dp(height)
-                ));
-    }
-
-    boolean isLight(int color) {
-        double brightness =
-                (Color.red(color) * 0.299) +
-                (Color.green(color) * 0.587) +
-                (Color.blue(color) * 0.114);
-
-        return brightness > 160;
-    }
-
-    void buildScreen() {
-
-        LinearLayout screen = new LinearLayout(this);
-        screen.setOrientation(LinearLayout.VERTICAL);
-        screen.setBackgroundColor(0xFF0B1020);
-        screen.setPadding(
-                dp(18), dp(15), dp(18), dp(12)
-        );
-
-        setContentView(screen);
+    private void buildScreen() {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(0xFF050505);
 
-        screen.addView(scroll,
-                new LinearLayout.LayoutParams(
-                        -1, 0, 1
-                ));
-
-        root = new LinearLayout(this);
+        LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(20), dp(18), dp(25));
 
         scroll.addView(root);
 
-        TextView title = makeText(
-                "НАСТРОЙКА ВИДЖЕТА", 23
+        TextView title = text(
+                "НАСТРОЙКА ВИДЖЕТА",
+                23,
+                Color.WHITE
         );
-        title.setTypeface(null, Typeface.BOLD);
+
+        title.setTypeface(null, 1);
         root.addView(title);
 
-        space(7);
-
-        TextView subtitle = makeText(
-                "Создай свой стиль SCHOOL TIME",
-                14
+        TextView subtitle = text(
+                "Настрой внешний вид SCHOOL TIME",
+                13,
+                0xFF999999
         );
-        subtitle.setTextColor(0xFF9AA8C0);
+
+        subtitle.setPadding(0, dp(6), 0, dp(18));
         root.addView(subtitle);
 
-        space(24);
+        // ПРЕДПРОСМОТР
 
-        TextView previewTitle = makeText(
-                "ПРЕДПРОСМОТР", 13
-        );
-        previewTitle.setTextColor(0xFF9AA8C0);
-        root.addView(previewTitle);
+        preview = new FrameLayout(this);
 
-        space(10);
-
-        preview = makeText(
-                "SCHOOL TIME\n\n" +
-                "СЕЙЧАС ИДЁТ УРОК\n\n" +
-                "Математика\n\n" +
-                "09:00 — 09:45",
-                16
+        preview.setBackground(
+                rounded(0xFF151515, 22)
         );
 
-        preview.setGravity(Gravity.CENTER);
-        preview.setTypeface(null, Typeface.BOLD);
-        preview.setPadding(
-                dp(15), dp(20), dp(15), dp(20)
-        );
-
-        root.addView(preview,
+        LinearLayout.LayoutParams previewParams =
                 new LinearLayout.LayoutParams(
-                        -1, dp(155)
-                ));
+                        -1,
+                        dp(150)
+                );
+
+        previewParams.bottomMargin = dp(20);
+
+        root.addView(preview, previewParams);
+
+        previewImage = new ImageView(this);
+        previewImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+        preview.addView(
+                previewImage,
+                new FrameLayout.LayoutParams(
+                        -1,
+                        -1
+                )
+        );
+
+        TextView previewText = text(
+                "SCHOOL TIME\n\nТВОЁ РАСПИСАНИЕ",
+                16,
+                Color.WHITE
+        );
+
+        previewText.setGravity(Gravity.CENTER);
+        previewText.setTypeface(null, 1);
+
+        preview.addView(
+                previewText,
+                new FrameLayout.LayoutParams(
+                        -1,
+                        -1
+                )
+        );
 
         updatePreview();
 
-        space(25);
+        // ФОН
 
-        TextView colorTitle = makeText(
-                "ЦВЕТ ВИДЖЕТА", 15
-        );
-        colorTitle.setTypeface(null, Typeface.BOLD);
-        root.addView(colorTitle);
+        addSection(root, "ФОНОВОЕ ИЗОБРАЖЕНИЕ");
 
-        space(12);
+        Button chooseImage = button("ВЫБРАТЬ ИЗ ГАЛЕРЕИ");
 
-        colorButtons.clear();
+        root.addView(chooseImage);
 
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        root.addView(grid);
+        chooseImage.setOnClickListener(v -> openImagePicker());
 
-        for (int i = 0; i < colors.length; i += 2) {
+        Button removeImage = button("УБРАТЬ ИЗОБРАЖЕНИЕ");
 
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-
-            LinearLayout.LayoutParams rowParams =
-                    new LinearLayout.LayoutParams(
-                            -1, dp(55)
-                    );
-
-            rowParams.bottomMargin = dp(9);
-            grid.addView(row, rowParams);
-
-            addColorButton(row, i);
-
-            if (i + 1 < colors.length) {
-                addColorButton(row, i + 1);
-            }
-        }
-
-        space(18);
-
-        transparencyLabel = makeText(
-                "ПРОЗРАЧНОСТЬ: " +
-                transparency + "%",
-                15
-        );
-
-        transparencyLabel.setTypeface(
-                null, Typeface.BOLD
-        );
-
-        root.addView(transparencyLabel);
-
-        space(8);
-
-        SeekBar seekBar = new SeekBar(this);
-        seekBar.setMax(100);
-        seekBar.setProgress(transparency);
-
-        root.addView(seekBar,
+        LinearLayout.LayoutParams removeParams =
                 new LinearLayout.LayoutParams(
-                        -1, dp(45)
-                ));
+                        -1,
+                        dp(48)
+                );
 
-        seekBar.setOnSeekBarChangeListener(
+        removeParams.topMargin = dp(8);
+
+        root.addView(removeImage, removeParams);
+
+        removeImage.setOnClickListener(v -> {
+            backgroundUri = null;
+            updatePreview();
+        });
+
+        // ЦВЕТ
+
+        addSection(root, "ЦВЕТ ВИДЖЕТА");
+
+        addColorGrid(root, false);
+
+        // ПРОЗРАЧНОСТЬ
+
+        addSection(root, "ПРОЗРАЧНОСТЬ");
+
+        transparencyValue = text(
+                transparency + "%",
+                14,
+                Color.WHITE
+        );
+
+        root.addView(transparencyValue);
+
+        SeekBar transparencyBar = new SeekBar(this);
+        transparencyBar.setMax(100);
+        transparencyBar.setProgress(transparency);
+
+        root.addView(transparencyBar);
+
+        transparencyBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
 
                     @Override
                     public void onProgressChanged(
-                            SeekBar bar,
+                            SeekBar seekBar,
                             int progress,
                             boolean fromUser
                     ) {
                         transparency = progress;
 
-                        transparencyLabel.setText(
-                                "ПРОЗРАЧНОСТЬ: " +
-                                transparency + "%"
+                        transparencyValue.setText(
+                                progress + "%"
                         );
 
                         updatePreview();
@@ -266,146 +236,333 @@ public class WidgetSettingsActivity extends Activity {
 
                     @Override
                     public void onStartTrackingTouch(
-                            SeekBar bar
-                    ) {}
+                            SeekBar seekBar
+                    ) {
+                    }
 
                     @Override
                     public void onStopTrackingTouch(
-                            SeekBar bar
-                    ) {}
+                            SeekBar seekBar
+                    ) {
+                    }
                 }
         );
 
-        space(25);
+        // СВЕЧЕНИЕ
 
-        TextView info = makeText(
-                "Изменения применятся после сохранения",
-                12
+        addSection(root, "ЦВЕТ СВЕЧЕНИЯ");
+
+        addColorGrid(root, true);
+
+        addSection(root, "СИЛА СВЕЧЕНИЯ");
+
+        glowValue = text(
+                glowIntensity + "%",
+                14,
+                Color.WHITE
         );
 
-        info.setTextColor(0xFF9AA8C0);
-        info.setGravity(Gravity.CENTER);
-        root.addView(info);
+        root.addView(glowValue);
 
-        // Кнопка сохранения закреплена внизу экрана
+        SeekBar glowBar = new SeekBar(this);
+        glowBar.setMax(100);
+        glowBar.setProgress(glowIntensity);
 
-        Button save = new Button(this);
-        save.setText("СОХРАНИТЬ И ПРИМЕНИТЬ");
-        save.setTextColor(Color.WHITE);
-        save.setTextSize(15);
-        save.setTypeface(null, Typeface.BOLD);
-        save.setBackground(shape(0xFF3987FF, 16));
+        root.addView(glowBar);
+
+        glowBar.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+
+                    @Override
+                    public void onProgressChanged(
+                            SeekBar seekBar,
+                            int progress,
+                            boolean fromUser
+                    ) {
+                        glowIntensity = progress;
+
+                        glowValue.setText(
+                                progress + "%"
+                        );
+
+                        updatePreview();
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(
+                            SeekBar seekBar
+                    ) {
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(
+                            SeekBar seekBar
+                    ) {
+                    }
+                }
+        );
+
+        // СОХРАНЕНИЕ
+
+        Button save = button("СОХРАНИТЬ ИЗМЕНЕНИЯ");
 
         LinearLayout.LayoutParams saveParams =
                 new LinearLayout.LayoutParams(
-                        -1, dp(58)
+                        -1,
+                        dp(55)
                 );
 
-        saveParams.topMargin = dp(10);
+        saveParams.topMargin = dp(25);
 
-        screen.addView(save, saveParams);
+        root.addView(save, saveParams);
 
         save.setOnClickListener(v -> saveSettings());
+
+        setContentView(scroll);
     }
 
-    void addColorButton(LinearLayout row, int index) {
+    private void addColorGrid(
+            LinearLayout root,
+            boolean forGlow
+    ) {
 
-        Button button = new Button(this);
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.HORIZONTAL);
+        grid.setGravity(Gravity.CENTER_VERTICAL);
+        grid.setPadding(0, dp(8), 0, dp(8));
 
-        button.setText(names[index]);
-        button.setTextSize(12);
-        button.setTypeface(null, Typeface.BOLD);
+        root.addView(grid);
 
-        LinearLayout.LayoutParams lp =
-                new LinearLayout.LayoutParams(
-                        0, -1, 1
-                );
+        for (int color : colors) {
 
-        lp.setMargins(dp(4), 0, dp(4), 0);
+            View colorButton = new View(this);
 
-        row.addView(button, lp);
+            GradientDrawable shape =
+                    new GradientDrawable();
 
-        colorButtons.add(button);
+            shape.setShape(GradientDrawable.OVAL);
+            shape.setColor(color);
 
-        button.setOnClickListener(v -> {
-            selectedColor = colors[index];
-
-            updatePreview();
-            updateColorButtons();
-        });
-    }
-
-    void updateColorButtons() {
-
-        for (int i = 0; i < colorButtons.size(); i++) {
-
-            Button button = colorButtons.get(i);
-
-            button.setText(
-                    names[i] +
-                    (selectedColor == colors[i] ? "  ✓" : "")
+            shape.setStroke(
+                    dp(2),
+                    Color.WHITE
             );
 
-            button.setTextColor(
-                    isLight(colors[i])
-                            ? Color.BLACK
-                            : Color.WHITE
+            colorButton.setBackground(shape);
+
+            LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(
+                            0,
+                            dp(34),
+                            1
+                    );
+
+            params.setMargins(
+                    dp(3),
+                    dp(3),
+                    dp(3),
+                    dp(3)
             );
 
-            button.setBackground(
-                    shape(colors[i], 13)
-            );
+            grid.addView(colorButton, params);
+
+            colorButton.setOnClickListener(v -> {
+
+                if (forGlow) {
+                    glowColor = color;
+                } else {
+                    selectedColor = color;
+                }
+
+                updatePreview();
+            });
         }
     }
 
-    void updatePreview() {
+    private void openImagePicker() {
+
+        Intent intent = new Intent(
+                Intent.ACTION_OPEN_DOCUMENT
+        );
+
+        intent.setType("image/*");
+
+        intent.addCategory(
+                Intent.CATEGORY_OPENABLE
+        );
+
+        intent.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        );
+
+        startActivityForResult(
+                intent,
+                PICK_IMAGE
+        );
+    }
+
+    @Override
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            Intent data
+    ) {
+        super.onActivityResult(
+                requestCode,
+                resultCode,
+                data
+        );
+
+        if (requestCode == PICK_IMAGE &&
+                resultCode == RESULT_OK &&
+                data != null &&
+                data.getData() != null) {
+
+            Uri uri = data.getData();
+
+            try {
+                getContentResolver()
+                        .takePersistableUriPermission(
+                                uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        );
+            } catch (Exception ignored) {
+            }
+
+            backgroundUri = uri.toString();
+
+            updatePreview();
+        }
+    }
+
+    private void updatePreview() {
 
         if (preview == null) return;
 
-        int alpha = (int) (
-                255 * transparency / 100f
+        preview.setBackground(
+                rounded(selectedColor, 22)
         );
 
-        int color = Color.argb(
-                alpha,
-                Color.red(selectedColor),
-                Color.green(selectedColor),
-                Color.blue(selectedColor)
-        );
+        if (backgroundUri != null) {
+            try {
+                previewImage.setImageURI(
+                        Uri.parse(backgroundUri)
+                );
 
-        preview.setBackground(shape(color, 24));
+                previewImage.setVisibility(View.VISIBLE);
+
+                previewImage.setAlpha(
+                        transparency / 100f
+                );
+
+            } catch (Exception e) {
+                previewImage.setImageDrawable(null);
+            }
+
+        } else {
+            previewImage.setImageDrawable(null);
+            previewImage.setVisibility(View.GONE);
+        }
+
+        preview.setForeground(
+                rounded(
+                        glowColor & 0x00FFFFFF |
+                                ((int) (glowIntensity * 1.8f) << 24),
+                        22
+                )
+        );
     }
 
-    void saveSettings() {
+    private void saveSettings() {
 
         prefs.edit()
                 .putInt("color", selectedColor)
                 .putInt("transparency", transparency)
+                .putInt("glow_color", glowColor)
+                .putInt("glow_intensity", glowIntensity)
+                .putString("background_uri", backgroundUri)
                 .apply();
 
-        Intent intent = new Intent(
-                this, SchoolWidget.class
-        );
-
-        intent.setAction(
-                AppWidgetManager.ACTION_APPWIDGET_UPDATE
-        );
-
-        int[] ids = AppWidgetManager
-                .getInstance(this)
-                .getAppWidgetIds(
-                        new ComponentName(
-                                this, SchoolWidget.class
-                        )
-                );
-
-        intent.putExtra(
-                AppWidgetManager.EXTRA_APPWIDGET_IDS,
-                ids
-        );
-
-        sendBroadcast(intent);
+        SchoolWidget.updateAll(this);
 
         finish();
     }
-}
+
+    private void addSection(
+            LinearLayout root,
+            String name
+    ) {
+
+        TextView section = text(
+                name,
+                13,
+                0xFFAAAAAA
+        );
+
+        section.setTypeface(null, 1);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        -1,
+                        -2
+                );
+
+        params.topMargin = dp(20);
+        params.bottomMargin = dp(5);
+
+        root.addView(section, params);
+    }
+
+    private TextView text(
+            String value,
+            int size,
+            int color
+    ) {
+
+        TextView view = new TextView(this);
+
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+
+        return view;
+    }
+
+    private Button button(String value) {
+
+        Button button = new Button(this);
+
+        button.setText(value);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(12);
+        button.setAllCaps(false);
+
+        button.setBackground(
+                rounded(0xFF202020, 16)
+        );
+
+        return button;
+    }
+
+    private GradientDrawable rounded(
+            int color,
+            int radius
+    ) {
+
+        GradientDrawable drawable =
+                new GradientDrawable();
+
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+
+        return drawable;
+    }
+
+    private int dp(int value) {
+        return (int) (
+                value * getResources()
+                        .getDisplayMetrics().density
+        );
+    }
+            }
